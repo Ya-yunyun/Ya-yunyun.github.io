@@ -117,12 +117,27 @@ export default function App() {
       setIsGenerating(true);
 
       try {
+        const streamId = `${targetTheme}-ai-${Date.now()}`;
+        let lastPaint = 0;
         const aiLine = await generateDualAiReply(
           trimmed,
           targetTheme,
           recentAiRepliesRef.current[targetTheme],
           apiConfig,
           controller.signal,
+          (partial) => {
+            const now = Date.now();
+            if (now - lastPaint < 60) return;
+            lastPaint = now;
+            if (controller.signal.aborted) return;
+            setReply({
+              id: streamId,
+              content: partial,
+              target: trimmed,
+              theme: targetTheme,
+              source: 'api',
+            });
+          },
         );
         if (controller.signal.aborted) return;
 

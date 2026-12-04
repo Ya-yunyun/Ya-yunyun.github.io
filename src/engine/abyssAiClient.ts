@@ -107,10 +107,12 @@ export async function generateDualAiReply(
   previousReplies: string[],
   config: AbyssApiConfig,
   signal?: AbortSignal,
+  onPartial?: (text: string) => void,
 ): Promise<string> {
   if (config.mode === 'worker') {
     const base = config.workerUrl.trim().replace(/\/+$/, '');
     const endpoint = base.endsWith('/api/clapback') ? base : `${base}/api/clapback`;
+    const useStream = typeof onPartial === 'function';
 
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -119,12 +121,50 @@ export async function generateDualAiReply(
         targetText,
         theme,
         previousReplies: previousReplies.slice(-4),
+        stream: useStream,
       }),
       signal,
     });
 
     if (!res.ok) {
       throw new Error(`Worker HTTP ${res.status}`);
+    }
+
+    const ctype = res.headers.get('content-type') || '';
+    if (useStream && res.body && ctype.indexOf('event-stream') !== -1) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let acc = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx = buffer.indexOf('\n');
+        while (idx >= 0) {
+          const line = buffer.slice(0, idx).trim();
+          buffer = buffer.slice(idx + 1);
+          idx = buffer.indexOf('\n');
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const chunk = JSON.parse(payload) as {
+              choices?: Array<{ delta?: { content?: string } }>;
+            };
+            const delta = chunk.choices?.[0]?.delta?.content;
+            if (delta) {
+              acc += delta;
+              onPartial?.(acc);
+            }
+          } catch {
+            // ignore malformed chunk
+          }
+        }
+      }
+      const streamed = cleanReplyText(acc);
+      if (!streamed) throw new Error('Worker streamed empty reply');
+      return streamed;
     }
 
     const data = (await res.json()) as { reply?: string; error?: string };
