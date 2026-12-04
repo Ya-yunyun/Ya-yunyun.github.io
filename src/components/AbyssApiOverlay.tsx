@@ -83,10 +83,9 @@ export function AbyssApiOverlay({
                   type="button"
                   className={`secret-tab ${draft.mode === 'direct' ? 'is-active' : ''}`}
                   onClick={() => setDraft((d) => ({ ...d, mode: 'direct' }))}
-                  disabled
-                  title="已关闭：直连模式出的回复偏软，现在统一走 Worker"
+                  title="国内打不开 workers.dev 时用这个：直接连 DeepSeek，需自备 Key"
                 >
-                  浏览器直连（已停用）
+                  浏览器直连（自备 Key）
                 </button>
               </div>
 

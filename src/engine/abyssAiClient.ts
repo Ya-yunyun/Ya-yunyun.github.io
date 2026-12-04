@@ -65,12 +65,12 @@ export function loadAbyssApiConfig(): AbyssApiConfig {
       ...defaults,
       ...parsed,
       // 只要站还在，就强制走 Worker：老设备上残留的「浏览器直连」配置一律作废。
-      mode: 'worker',
+      mode: parsed.mode === 'direct' ? 'direct' : 'worker',
       workerUrl:
         !storedWorker || /github\.io|localhost|127\.0\.0\.1/.test(storedWorker)
           ? DEFAULT_WORKER_URL
           : storedWorker,
-      apiKey: '',
+      apiKey: parsed.apiKey?.trim() ?? '',
     };
   } catch {
     return defaults;
@@ -87,7 +87,7 @@ export function saveAbyssApiConfig(config: AbyssApiConfig) {
 
 export function isAbyssAiConfigured(config: AbyssApiConfig): boolean {
   if (config.mode === 'worker') {
-    return config.workerUrl.trim().length > 0;
+    return config.workerUrl.trim().length > 0 || config.apiKey.trim().length > 0;
   }
   return config.baseUrl.trim().length > 0 && config.apiKey.trim().length > 0;
 }
@@ -110,6 +110,7 @@ export async function generateDualAiReply(
   onPartial?: (text: string) => void,
 ): Promise<string> {
   if (config.mode === 'worker') {
+    try {
     const base = config.workerUrl.trim().replace(/\/+$/, '');
     const endpoint = base.endsWith('/api/clapback') ? base : `${base}/api/clapback`;
     const useStream = typeof onPartial === 'function';
@@ -172,6 +173,11 @@ export async function generateDualAiReply(
       throw new Error(data.error || 'Worker returned empty reply');
     }
     return cleanReplyText(data.reply);
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError' || signal?.aborted) throw err;
+      // Worker 域名在国内常被墙：只要本地存了 Key，就自动降级到浏览器直连。
+      if (!config.baseUrl.trim() || !config.apiKey.trim()) throw err;
+    }
   }
 
   // Direct OpenAI-compatible client mode (user's own browser local key via Alt+K)
