@@ -50,6 +50,7 @@ export default function App() {
   const [input, setInput] = useState('');
   const [reply, setReply] = useState<ActiveReply | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [streamText, setStreamText] = useState('');
   const [copiedNotice, setCopiedNotice] = useState(false);
   const [apiConfig, setApiConfig] = useState<AbyssApiConfig>(loadAbyssApiConfig);
   const [apiOverlayOpen, setApiOverlayOpen] = useState(false);
@@ -115,6 +116,7 @@ export default function App() {
       const controller = new AbortController();
       abortRef.current = controller;
       setIsGenerating(true);
+      setStreamText('');
 
       try {
         const streamId = `${targetTheme}-ai-${Date.now()}`;
@@ -130,6 +132,7 @@ export default function App() {
             if (now - lastPaint < 60) return;
             lastPaint = now;
             if (controller.signal.aborted) return;
+            setStreamText(partial);
             setReply({
               id: streamId,
               content: partial,
@@ -147,7 +150,7 @@ export default function App() {
         ].slice(-5);
         setIsGenerating(false);
         setReply({
-          id: `${targetTheme}-ai-${Date.now()}`,
+          id: streamId,
           content: aiLine,
           target: trimmed,
           theme: targetTheme,
@@ -160,6 +163,7 @@ export default function App() {
       } finally {
         if (abortRef.current === controller) {
           setIsGenerating(false);
+          setStreamText('');
         }
       }
     }
@@ -490,7 +494,7 @@ export default function App() {
 
             <div className="abyss-output-slot" aria-live="polite">
               <AnimatePresence mode="wait" initial={false}>
-                {isGenerating ? (
+                {isGenerating && !streamText ? (
                   <motion.div
                     key="generating"
                     initial={{ opacity: 0 }}
