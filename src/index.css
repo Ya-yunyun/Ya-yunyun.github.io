@@ -2,16 +2,72 @@
   --abyss-bg: #040405;
   --abyss-surface: rgba(8, 8, 11, 0.78);
   --abyss-surface-focus: rgba(11, 9, 12, 0.9);
-  --abyss-border: rgba(245, 245, 247, 0.2);
+  --abyss-border: rgba(245, 245, 247, 0.22);
   --abyss-frame: rgba(245, 245, 247, 0.14);
+  --abyss-cross: rgba(245, 245, 247, 0.44);
   --abyss-ink: #f4f4f6;
-  --abyss-muted: #787882;
+  --abyss-muted: #7c7c88;
   --abyss-crimson: #e60023;
   --abyss-crimson-bright: #ff1738;
   --abyss-cyan: #00dec8;
+  --abyss-title-shadow: 0 0 26px rgba(230, 0, 35, 0.45), 0 2px 10px rgba(0, 0, 0, 0.9);
+  --abyss-sig-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  --abyss-reply-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
+  --switch-bg: rgba(8, 8, 11, 0.82);
+  --switch-border: rgba(245, 245, 247, 0.24);
+  --switch-ink: #f4f4f6;
+  --pet-bubble-phoebe-bg: rgba(8, 8, 11, 0.94);
+  --pet-bubble-phoebe-ink: #f4f4f6;
+  --pet-bubble-nailong-bg: rgba(8, 8, 11, 0.94);
+  --pet-bubble-nailong-ink: #fde047;
+  --pet-bubble-nailong-border: rgba(253, 224, 71, 0.72);
+  --pet-hover-bg: rgba(6, 6, 8, 0.92);
+  --pet-hover-ink: #d4d4dc;
+  --pet-hover-border: rgba(245, 245, 247, 0.24);
+  --pet-ground: radial-gradient(
+    ellipse at center,
+    rgba(230, 0, 35, 0.42) 0%,
+    rgba(0, 0, 0, 0.55) 60%,
+    transparent 85%
+  );
   --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-display: 'Georgia', 'Times New Roman', 'Songti SC', 'SimSun', serif;
   --font-mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace;
+}
+
+/* Second UI Theme: 苍白圣域 · 银翼星仪 (Porcelain Silver Sanctuary) */
+.abyss-root[data-theme='sanctuary'] {
+  --abyss-bg: #f4f4f7;
+  --abyss-surface: rgba(255, 255, 255, 0.78);
+  --abyss-surface-focus: rgba(255, 255, 255, 0.96);
+  --abyss-border: rgba(20, 22, 30, 0.2);
+  --abyss-frame: rgba(20, 22, 30, 0.13);
+  --abyss-cross: rgba(20, 22, 30, 0.42);
+  --abyss-ink: #14161d;
+  --abyss-muted: #6c7282;
+  --abyss-crimson: #d90024;
+  --abyss-crimson-bright: #e60023;
+  --abyss-cyan: #00998c;
+  --abyss-title-shadow: 0 6px 24px rgba(217, 0, 36, 0.14);
+  --abyss-sig-shadow: none;
+  --abyss-reply-shadow: none;
+  --switch-bg: rgba(255, 255, 255, 0.85);
+  --switch-border: rgba(20, 22, 30, 0.22);
+  --switch-ink: #14161d;
+  --pet-bubble-phoebe-bg: rgba(255, 255, 255, 0.96);
+  --pet-bubble-phoebe-ink: #14161d;
+  --pet-bubble-nailong-bg: rgba(255, 252, 235, 0.96);
+  --pet-bubble-nailong-ink: #18181b;
+  --pet-bubble-nailong-border: rgba(217, 119, 6, 0.55);
+  --pet-hover-bg: rgba(255, 255, 255, 0.94);
+  --pet-hover-ink: #27272a;
+  --pet-hover-border: rgba(20, 22, 30, 0.2);
+  --pet-ground: radial-gradient(
+    ellipse at center,
+    rgba(20, 22, 30, 0.22) 0%,
+    rgba(20, 22, 30, 0.08) 60%,
+    transparent 85%
+  );
 }
 
 *,
@@ -25,8 +81,7 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background-color: var(--abyss-bg);
-  color: var(--abyss-ink);
+  background-color: #040405;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -38,25 +93,29 @@ button {
   font-family: inherit;
 }
 
-/* Full-screen Pitch-Black Acid Gothic Canvas */
+/* Full-screen Dual-Theme Root Canvas */
 .abyss-root {
   position: relative;
   min-height: 100dvh;
   width: 100%;
   background-color: var(--abyss-bg);
+  color: var(--abyss-ink);
   display: flex;
   align-items: center;
   isolation: isolate;
+  transition: background-color 0.36s ease, color 0.3s ease;
 }
 
-/* Background Artwork Layer */
+/* ===================================================
+   Theme 1 Backdrop: Pitch-Black Abyssal Skull
+   =================================================== */
 .abyss-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background-color: var(--abyss-bg);
+  background-color: #040405;
 }
 
 .abyss-art {
@@ -81,7 +140,6 @@ button {
   }
 }
 
-/* Deep edge vignette to keep left typing area pitch-dark and readable */
 .abyss-vignette {
   position: absolute;
   inset: 0;
@@ -96,7 +154,6 @@ button {
     radial-gradient(ellipse at 72% 50%, transparent 32%, rgba(2, 2, 3, 0.65) 100%);
 }
 
-/* Subtle dark CRT / xerox scanline grain */
 .abyss-scanlines {
   position: absolute;
   inset: 0;
@@ -110,13 +167,122 @@ button {
   );
 }
 
-/* Architectural Registration Hairline Frame */
+/* ===================================================
+   Theme 2 Backdrop: Porcelain Silver Sanctuary
+   =================================================== */
+.sanctuary-backdrop-motion {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sanctuary-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 72% 48%, #ffffff 0%, #f3f4f8 56%, #eaecf2 100%);
+}
+
+.sanctuary-wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(84px);
+  pointer-events: none;
+}
+
+.sanctuary-wash--ice {
+  width: 560px;
+  height: 560px;
+  top: -120px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(0, 196, 180, 0.14), transparent 68%);
+}
+
+.sanctuary-wash--rose {
+  width: 480px;
+  height: 480px;
+  bottom: -140px;
+  right: 18%;
+  background: radial-gradient(circle, rgba(230, 0, 35, 0.09), transparent 70%);
+}
+
+.sanctuary-grain {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(20, 22, 30, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 22, 30, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 72% 50%, rgba(0, 0, 0, 0.9), transparent 82%);
+}
+
+.sanctuary-sculpture-wrap {
+  position: absolute;
+  top: 50%;
+  right: clamp(-30px, 5vw, 90px);
+  width: min(680px, 58vw);
+  height: min(680px, 58vw);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+}
+
+.sanctuary-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.astro-spin-slow {
+  animation: spin-cw 68s linear infinite;
+}
+
+.astro-spin-reverse {
+  animation: spin-ccw 44s linear infinite;
+}
+
+.astro-float {
+  animation: sanctuary-float 7s ease-in-out infinite alternate;
+}
+
+@keyframes spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes sanctuary-float {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-9px);
+  }
+}
+
+/* ===================================================
+   Architectural Registration Hairline Frame
+   =================================================== */
 .abyss-frame {
   position: fixed;
   inset: 22px;
   z-index: 1;
   pointer-events: none;
   border: 1px solid var(--abyss-frame);
+  transition: border-color 0.3s ease;
 }
 
 .reg-cross {
@@ -129,7 +295,8 @@ button {
 .reg-cross::after {
   content: '';
   position: absolute;
-  background: rgba(245, 245, 247, 0.42);
+  background: var(--abyss-cross);
+  transition: background-color 0.3s ease;
 }
 
 .reg-cross::before {
@@ -184,7 +351,55 @@ button {
   right: -8px;
 }
 
-/* Main Minimal Left-Aligned Stage */
+/* ===================================================
+   The ONLY UI Button: Minimal Corner Switcher
+   =================================================== */
+.ui-switch-btn {
+  position: fixed;
+  top: 38px;
+  right: 40px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 0;
+  border: 1px solid var(--switch-border);
+  background: var(--switch-bg);
+  color: var(--switch-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.24s ease, transform 0.14s ease;
+  user-select: none;
+}
+
+.ui-switch-btn:hover {
+  border-color: var(--abyss-crimson);
+  color: var(--abyss-crimson);
+}
+
+.ui-switch-btn:active {
+  transform: scale(0.96);
+}
+
+.ui-switch-btn:focus-visible {
+  outline: 1px solid var(--abyss-crimson);
+  outline-offset: 3px;
+}
+
+.ui-switch-glyph {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--abyss-crimson);
+}
+
+/* ===================================================
+   Main Minimal Left-Aligned Stage
+   =================================================== */
 .abyss-stage {
   position: relative;
   z-index: 2;
@@ -207,7 +422,6 @@ button {
   gap: 8px;
 }
 
-/* Piercing Blood-Red Main Title: 反怼一切 */
 .abyss-title {
   margin: 0;
   font-size: clamp(3rem, 5.6vw, 4.65rem);
@@ -215,14 +429,12 @@ button {
   line-height: 1.04;
   letter-spacing: 0.08em;
   color: var(--abyss-crimson);
-  text-shadow:
-    0 0 26px rgba(230, 0, 35, 0.45),
-    0 2px 10px rgba(0, 0, 0, 0.9);
+  text-shadow: var(--abyss-title-shadow);
   overflow-wrap: break-word;
   min-width: 0;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
-/* Stark White Gothic Signature Directly Beneath: byYA_YUNYUN */
 .abyss-signature {
   margin: 0;
   font-family: var(--font-display);
@@ -230,10 +442,11 @@ button {
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--abyss-ink);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  text-shadow: var(--abyss-sig-shadow);
+  transition: color 0.3s ease;
 }
 
-/* Zero-Button Obsidian Hairline Input Slit */
+/* Minimal Hairline Input Slit */
 .abyss-input-wrap {
   width: 100%;
 }
@@ -253,7 +466,7 @@ button {
   font-weight: 500;
   outline: none;
   backdrop-filter: blur(8px);
-  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease, background-color 0.25s ease, box-shadow 0.18s ease, color 0.25s ease;
 }
 
 .abyss-input::placeholder {
@@ -266,7 +479,7 @@ button {
   border-color: var(--abyss-crimson);
   box-shadow:
     inset 3px 0 0 var(--abyss-crimson),
-    0 0 24px rgba(230, 0, 35, 0.16);
+    0 0 24px rgba(230, 0, 35, 0.14);
 }
 
 /* Minimal Printed Comeback Output */
@@ -287,7 +500,7 @@ button {
   width: 3px;
   flex-shrink: 0;
   background: var(--abyss-crimson);
-  box-shadow: 0 0 14px rgba(230, 0, 35, 0.85);
+  box-shadow: 0 0 14px rgba(230, 0, 35, 0.65);
 }
 
 .abyss-reply-body {
@@ -303,8 +516,9 @@ button {
   line-height: 1.75;
   font-weight: 700;
   color: var(--abyss-ink);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
+  text-shadow: var(--abyss-reply-shadow);
   word-break: break-word;
+  transition: color 0.25s ease;
 }
 
 .abyss-reply-hint {
@@ -412,11 +626,19 @@ button {
 }
 
 .pet-sprite-canvas--phoebe {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
+}
+
+.pet-sprite-canvas--nailong {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
+}
+
+.abyss-root[data-theme='abyss'] .pet-sprite-canvas--phoebe {
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85))
     drop-shadow(0 0 8px rgba(230, 0, 35, 0.2));
 }
 
-.pet-sprite-canvas--nailong {
+.abyss-root[data-theme='abyss'] .pet-sprite-canvas--nailong {
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85))
     drop-shadow(0 0 8px rgba(0, 222, 200, 0.18));
 }
@@ -429,12 +651,7 @@ button {
   width: 60%;
   height: 10px;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(230, 0, 35, 0.42) 0%,
-    rgba(0, 0, 0, 0.55) 60%,
-    transparent 85%
-  );
+  background: var(--pet-ground);
   filter: blur(2px);
   z-index: 1;
   transition: opacity 0.1s linear;
@@ -456,7 +673,7 @@ button {
   top: -8px;
   font-size: 18px;
   line-height: 1;
-  filter: drop-shadow(0 0 8px rgba(230, 0, 35, 0.7));
+  filter: drop-shadow(0 0 8px rgba(230, 0, 35, 0.5));
   pointer-events: none;
 }
 
@@ -476,17 +693,17 @@ button {
 }
 
 .pet-bubble--phoebe {
-  background: rgba(8, 8, 11, 0.94);
-  color: #f4f4f6;
+  background: var(--pet-bubble-phoebe-bg);
+  color: var(--pet-bubble-phoebe-ink);
   border: 1px solid var(--abyss-crimson);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 .pet-bubble--nailong {
-  background: rgba(8, 8, 11, 0.94);
-  color: #fde047;
-  border: 1px solid rgba(253, 224, 71, 0.72);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
+  background: var(--pet-bubble-nailong-bg);
+  color: var(--pet-bubble-nailong-ink);
+  border: 1px solid var(--pet-bubble-nailong-border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 .pet-hover-tag {
@@ -497,9 +714,9 @@ button {
   white-space: nowrap;
   font-size: 11px;
   font-weight: 600;
-  color: #d4d4dc;
-  background: rgba(6, 6, 8, 0.92);
-  border: 1px solid rgba(245, 245, 247, 0.24);
+  color: var(--pet-hover-ink);
+  background: var(--pet-hover-bg);
+  border: 1px solid var(--pet-hover-border);
   padding: 3px 9px;
   border-radius: 2px;
   opacity: 0;
@@ -521,6 +738,9 @@ button {
 /* Reduced Motion Fallback */
 @media (prefers-reduced-motion: reduce) {
   .abyss-art,
+  .astro-spin-slow,
+  .astro-spin-reverse,
+  .astro-float,
   .pet-sprite-btn.is-jumping {
     animation: none;
   }
@@ -530,6 +750,13 @@ button {
 @media (max-width: 820px) {
   .abyss-frame {
     inset: 12px;
+  }
+
+  .ui-switch-btn {
+    top: 22px;
+    right: 22px;
+    padding: 6px 11px;
+    font-size: 11.5px;
   }
 
   .abyss-art {
@@ -546,7 +773,14 @@ button {
     );
   }
 
+  .sanctuary-sculpture-wrap {
+    right: -18%;
+    width: 92vw;
+    height: 92vw;
+    opacity: 0.42;
+  }
+
   .abyss-stage {
-    padding: 44px 24px 136px;
+    padding: 64px 24px 136px;
   }
 }

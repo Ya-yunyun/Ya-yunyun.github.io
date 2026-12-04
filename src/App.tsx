@@ -1,8 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { SanctuaryArt } from './components/SanctuaryArt';
 import { WalkingPets } from './components/WalkingPets';
 import { analyzeTargetText, generateLocalClapback } from './engine/localClapback';
 import type { FirepowerLevel, PersonaId, SceneType } from './types';
+import { playPop } from './utils/soundFx';
+
+type UiTheme = 'abyss' | 'sanctuary';
+
+const THEME_STORAGE_KEY = 'ya_yunyun_ui_theme_v1';
 
 const SCENE_PERSONA_POOL: Record<SceneType, PersonaId[]> = {
   workplace_pie: ['corporate', 'cold', 'debater', 'standup'],
@@ -24,12 +30,40 @@ interface ActiveReply {
   target: string;
 }
 
+function loadTheme(): UiTheme {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'sanctuary' ? 'sanctuary' : 'abyss';
+  } catch {
+    return 'abyss';
+  }
+}
+
 export default function App() {
+  const [theme, setTheme] = useState<UiTheme>(loadTheme);
   const [input, setInput] = useState('');
   const [reply, setReply] = useState<ActiveReply | null>(null);
   const [copiedNotice, setCopiedNotice] = useState(false);
   const cycleIdxRef = useRef(0);
   const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'abyss' ? '#040405' : '#F4F4F7');
+    }
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    const next: UiTheme = theme === 'abyss' ? 'sanctuary' : 'abyss';
+    setTheme(next);
+    playPop(true, next === 'sanctuary' ? 680 : 390);
+  };
 
   const fireClapback = () => {
     const trimmed = input.trim();
@@ -78,18 +112,42 @@ export default function App() {
   };
 
   return (
-    <div className="abyss-root">
-      {/* Full-Bleed Dark Cyber-Gothic Skull Backdrop */}
-      <div className="abyss-backdrop" aria-hidden="true">
-        <div
-          className="abyss-art"
-          style={{ backgroundImage: 'url("./art/abyss-skull.webp")' }}
-        />
-        <div className="abyss-vignette" />
-        <div className="abyss-scanlines" />
-      </div>
+    <div className="abyss-root" data-theme={theme}>
+      {/* Dynamic Dual-World Backdrop */}
+      <AnimatePresence mode="wait">
+        {theme === 'abyss' ? (
+          <motion.div
+            key="bg-abyss"
+            className="abyss-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            aria-hidden="true"
+          >
+            <div
+              className="abyss-art"
+              style={{ backgroundImage: 'url("./art/abyss-skull.webp")' }}
+            />
+            <div className="abyss-vignette" />
+            <div className="abyss-scanlines" />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="bg-sanctuary"
+            className="sanctuary-backdrop-motion"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            aria-hidden="true"
+          >
+            <SanctuaryArt />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Crisp Architectural Registration Frame & Crosshairs (Zero Buttons) */}
+      {/* Crisp Architectural Registration Frame & Crosshairs */}
       <div className="abyss-frame" aria-hidden="true">
         <span className="reg-cross reg-cross--tl" />
         <span className="reg-cross reg-cross--tc" />
@@ -100,7 +158,21 @@ export default function App() {
         <span className="reg-cross reg-cross--br" />
       </div>
 
-      {/* Zero-Button Minimal Left Content Stage */}
+      {/* The ONLY UI Button: Minimal Corner Theme Switcher */}
+      <button
+        type="button"
+        className="ui-switch-btn"
+        onClick={handleToggleTheme}
+        aria-label={theme === 'abyss' ? '切换到苍白圣域 UI' : '切换到极暗深渊 UI'}
+        title={theme === 'abyss' ? '切换至：苍白圣域 · 银翼星仪' : '切换至：极暗深渊 · 血蚀骸骨'}
+      >
+        <span className="ui-switch-glyph" aria-hidden="true">
+          {theme === 'abyss' ? '◑' : '◐'}
+        </span>
+        <span>切换 UI</span>
+      </button>
+
+      {/* Minimal Left Content Stage */}
       <main className="abyss-stage">
         <section className="abyss-left">
           <header className="abyss-header">
@@ -148,7 +220,7 @@ export default function App() {
         </section>
       </main>
 
-      {/* Authentic Walking Q-Version Phoebe & Big-Belly Derpy Nailong */}
+      {/* Persistent Walking Q-Version Phoebe & Big-Belly Derpy Nailong */}
       <WalkingPets visible />
     </div>
   );
