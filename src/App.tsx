@@ -1,33 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { AbyssApiOverlay } from './components/AbyssApiOverlay';
 import { SanctuaryArt } from './components/SanctuaryArt';
 import { WalkingPets } from './components/WalkingPets';
-import { analyzeTargetText, generateLocalClapback } from './engine/localClapback';
-import type { FirepowerLevel, PersonaId, SceneType } from './types';
+import {
+  generateAbyssAiReply,
+  isAbyssAiConfigured,
+  loadAbyssApiConfig,
+  saveAbyssApiConfig,
+  type AbyssApiConfig,
+} from './engine/abyssAiClient';
+import { generateHumanLocalClapback } from './engine/humanClapback';
 import { playPop } from './utils/soundFx';
 
 type UiTheme = 'abyss' | 'sanctuary';
 
 const THEME_STORAGE_KEY = 'ya_yunyun_ui_theme_v1';
 
-const SCENE_PERSONA_POOL: Record<SceneType, PersonaId[]> = {
-  workplace_pie: ['corporate', 'cold', 'debater', 'standup'],
-  family_nag: ['daiyu', 'cold', 'debater', 'standup'],
-  moral_kidnap: ['debater', 'cold', 'daiyu', 'unhinged'],
-  nitpick_troll: ['standup', 'cold', 'debater', 'unhinged'],
-  client_absurd: ['unhinged', 'corporate', 'cold', 'standup'],
-  excuse_ghosting: ['cold', 'daiyu', 'debater', 'standup'],
-  mansplain_preach: ['debater', 'cold', 'standup', 'daiyu'],
-  humblebrag: ['daiyu', 'standup', 'cold', 'debater'],
-  body_shame: ['cold', 'daiyu', 'debater', 'unhinged'],
-  lazy_pass: ['corporate', 'debater', 'cold', 'standup'],
-  general: ['cold', 'debater', 'standup', 'daiyu', 'unhinged'],
-};
-
 interface ActiveReply {
   id: string;
   content: string;
   target: string;
+  theme: UiTheme;
+  source: 'api' | 'local';
 }
 
 function loadTheme(): UiTheme {
@@ -43,8 +38,13 @@ export default function App() {
   const [theme, setTheme] = useState<UiTheme>(loadTheme);
   const [input, setInput] = useState('');
   const [reply, setReply] = useState<ActiveReply | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
-  const cycleIdxRef = useRef(0);
+  const [apiConfig, setApiConfig] = useState<AbyssApiConfig>(loadAbyssApiConfig);
+  const [apiOverlayOpen, setApiOverlayOpen] = useState(false);
+
+  const recentAiRepliesRef = useRef<string[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -59,38 +59,101 @@ export default function App() {
     }
   }, [theme]);
 
+  // Secret keyboard shortcut Alt + K opens API configuration without adding UI buttons
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setApiOverlayOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const fireClapbackForTheme = async (targetRaw: string, targetTheme: UiTheme) => {
+    const trimmed = targetRaw.trim();
+    if (!trimmed) return;
+
+    // Cancel any in-flight AI request
+    abortRef.current?.abort();
+    setCopiedNotice(false);
+
+    // White UI (Sanctuary): Always instant, ice-cold detached local human one-liner
+    if (targetTheme === 'sanctuary') {
+      setIsGenerating(false);
+      const line = generateHumanLocalClapback(trimmed, 'sanctuary');
+      setReply({
+        id: `sanc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        content: line,
+        target: trimmed,
+        theme: 'sanctuary',
+        source: 'local',
+      });
+      return;
+    }
+
+    // Black UI (Abyss): Route to user's live AI API (Cloudflare Worker or direct key), with sharp human local fallback
+    if (isAbyssAiConfigured(apiConfig)) {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setIsGenerating(true);
+
+      try {
+        const aiLine = await generateAbyssAiReply(
+          trimmed,
+          recentAiRepliesRef.current,
+          apiConfig,
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+
+        recentAiRepliesRef.current = [...recentAiRepliesRef.current, aiLine].slice(-5);
+        setIsGenerating(false);
+        setReply({
+          id: `abyss-ai-${Date.now()}`,
+          content: aiLine,
+          target: trimmed,
+          theme: 'abyss',
+          source: 'api',
+        });
+        return;
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.warn('Abyss API fallback to local human voice:', err);
+      } finally {
+        if (abortRef.current === controller) {
+          setIsGenerating(false);
+        }
+      }
+    }
+
+    const fallbackLine = generateHumanLocalClapback(trimmed, 'abyss');
+    setReply({
+      id: `abyss-local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      content: fallbackLine,
+      target: trimmed,
+      theme: 'abyss',
+      source: 'local',
+    });
+  };
+
   const handleToggleTheme = () => {
     const next: UiTheme = theme === 'abyss' ? 'sanctuary' : 'abyss';
     setTheme(next);
     playPop(true, next === 'sanctuary' ? 680 : 390);
-  };
 
-  const fireClapback = () => {
-    const trimmed = input.trim();
-    if (!trimmed) return;
-
-    const analysis = analyzeTargetText(trimmed);
-    const pool = SCENE_PERSONA_POOL[analysis.scene] ?? SCENE_PERSONA_POOL.general;
-    const personaId = pool[cycleIdxRef.current % pool.length];
-    const firepower: FirepowerLevel = cycleIdxRef.current % 2 === 0 ? 4 : 3;
-    cycleIdxRef.current += 1;
-
-    const generated = generateLocalClapback(trimmed, personaId, firepower);
-    const first = generated.variants[0];
-    if (!first) return;
-
-    setCopiedNotice(false);
-    setReply({
-      id: `${generated.id}-${first.id}`,
-      content: first.content,
-      target: trimmed,
-    });
+    // If user already has a sentence entered and a reply shown, switch the reply voice to match the new UI!
+    const currentText = input.trim() || reply?.target || '';
+    if (currentText && reply) {
+      void fireClapbackForTheme(currentText, next);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      fireClapback();
+      void fireClapbackForTheme(input, theme);
     }
   };
 
@@ -110,6 +173,8 @@ export default function App() {
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
     copyTimerRef.current = window.setTimeout(() => setCopiedNotice(false), 1600);
   };
+
+  const aiReady = isAbyssAiConfigured(apiConfig);
 
   return (
     <div className="abyss-root" data-theme={theme}>
@@ -164,7 +229,7 @@ export default function App() {
         className="ui-switch-btn"
         onClick={handleToggleTheme}
         aria-label={theme === 'abyss' ? '切换到苍白圣域 UI' : '切换到极暗深渊 UI'}
-        title={theme === 'abyss' ? '切换至：苍白圣域 · 银翼星仪' : '切换至：极暗深渊 · 血蚀骸骨'}
+        title={theme === 'abyss' ? '切换至：苍白圣域（高冷封喉）' : '切换至：极暗深渊（API 毒舌）'}
       >
         <span className="ui-switch-glyph" aria-hidden="true">
           {theme === 'abyss' ? '◑' : '◐'}
@@ -177,7 +242,13 @@ export default function App() {
         <section className="abyss-left">
           <header className="abyss-header">
             <h1 className="abyss-title">反怼一切</h1>
-            <p className="abyss-signature">byYA_YUNYUN</p>
+            <p
+              className="abyss-signature"
+              onDoubleClick={() => setApiOverlayOpen(true)}
+              title="双击或按 Alt+K 配置黑屏 API"
+            >
+              byYA_YUNYUN
+            </p>
           </header>
 
           <div className="abyss-input-wrap">
@@ -186,7 +257,9 @@ export default function App() {
               rows={2}
               value={input}
               maxLength={320}
-              placeholder="输入原话，按回车……"
+              placeholder={
+                theme === 'abyss' ? '输入原话，按回车……' : '写下来，按回车。'
+              }
               aria-label="输入让你想反怼的原话，按回车生成"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -195,30 +268,58 @@ export default function App() {
 
           <div className="abyss-output-slot" aria-live="polite">
             <AnimatePresence mode="wait">
-              {reply && (
+              {isGenerating ? (
                 <motion.div
-                  key={reply.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="abyss-reply"
-                  onClick={() => void handleCopyReply()}
-                  title="点击复制回怼文案 · 再按回车可换一条"
+                  key="generating"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="abyss-reply abyss-reply--loading"
                 >
                   <span className="abyss-reply-bar" aria-hidden="true" />
-                  <div className="abyss-reply-body">
-                    <p className="abyss-reply-text">{reply.content}</p>
-                    <span className={`abyss-reply-hint ${copiedNotice ? 'is-copied' : ''}`}>
-                      {copiedNotice ? '已复制' : '点击文字复制 · 回车换一条'}
-                    </span>
-                  </div>
+                  <p className="abyss-reply-text abyss-loading-pulse">正在组织狠话……</p>
                 </motion.div>
+              ) : (
+                reply && (
+                  <motion.div
+                    key={reply.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="abyss-reply"
+                    onClick={() => void handleCopyReply()}
+                    title="点击复制回怼文案 · 再按回车可换一条"
+                  >
+                    <span className="abyss-reply-bar" aria-hidden="true" />
+                    <div className="abyss-reply-body">
+                      <p className="abyss-reply-text">{reply.content}</p>
+                      <span className={`abyss-reply-hint ${copiedNotice ? 'is-copied' : ''}`}>
+                        {copiedNotice
+                          ? '已复制'
+                          : theme === 'abyss' && !aiReady
+                            ? '点击复制 · 回车换一条 · Alt+K 接你的 API'
+                            : '点击文字复制 · 回车换一条'}
+                      </span>
+                    </div>
+                  </motion.div>
+                )
               )}
             </AnimatePresence>
           </div>
         </section>
       </main>
+
+      {/* Hidden Alt+K / Double-click Signature API Config Overlay */}
+      <AbyssApiOverlay
+        open={apiOverlayOpen}
+        config={apiConfig}
+        onSave={(next) => {
+          setApiConfig(next);
+          saveAbyssApiConfig(next);
+        }}
+        onClose={() => setApiOverlayOpen(false)}
+      />
 
       {/* Persistent Walking Q-Version Phoebe & Big-Belly Derpy Nailong */}
       <WalkingPets visible />

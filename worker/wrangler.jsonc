@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ya-yunyun-clapback-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "AI_BASE_URL": "https://api.deepseek.com/v1",
+    "AI_MODEL": "deepseek-chat",
+    "ALLOWED_ORIGINS": "https://ya-yunyun.github.io,http://127.0.0.1:5173,http://localhost:5173"
+  }
+  // Secret (NEVER put API keys in vars or git!):
+  // Run: npx wrangler secret put AI_API_KEY
+}
