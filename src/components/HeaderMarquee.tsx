@@ -1,10 +1,12 @@
-import { Bookmark, Cpu, Volume2, VolumeX } from 'lucide-react';
+import { Bookmark, Cpu, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ChromeStar } from './Y2KDecor';
 
 interface HeaderMarqueeProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
+  petsVisible: boolean;
+  onTogglePets: () => void;
   aiEnabled: boolean;
   onOpenAiSettings: () => void;
   vaultCount: number;
@@ -22,6 +24,8 @@ const TICKER_ITEMS = [
 export function HeaderMarquee({
   soundEnabled,
   onToggleSound,
+  petsVisible,
+  onTogglePets,
   aiEnabled,
   onOpenAiSettings,
   vaultCount,
@@ -80,6 +84,16 @@ export function HeaderMarquee({
           </div>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className={`y2k-btn ${petsVisible ? 'y2k-btn--pink' : ''}`}
+              onClick={onTogglePets}
+              title={petsVisible ? '隐藏底部菲比和奶龙' : '召唤底部菲比和奶龙'}
+            >
+              <Sparkles size={14} strokeWidth={2.4} />
+              <span>{petsVisible ? '菲比&奶龙' : '召唤桌宠'}</span>
+            </button>
+
             <button
               type="button"
               className={`y2k-btn y2k-btn--icon ${soundEnabled ? 'y2k-btn--cyan' : ''}`}

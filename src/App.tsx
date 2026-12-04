@@ -9,6 +9,7 @@ import { PersonaPicker } from './components/PersonaPicker';
 import { ResultStage } from './components/ResultStage';
 import { ShareCardModal } from './components/ShareCardModal';
 import { VaultDrawer } from './components/VaultDrawer';
+import { WalkingPets } from './components/WalkingPets';
 import { ChromeStar, StarfieldBackdrop } from './components/Y2KDecor';
 import { generateAiClapback } from './engine/llmClient';
 import { analyzeTargetText, generateLocalClapback } from './engine/localClapback';
@@ -73,6 +74,7 @@ export default function App() {
   );
 
   const [vaultOpen, setVaultOpen] = useState(false);
+  const [petsVisible, setPetsVisible] = useState(true);
   const [apiModalOpen, setApiModalOpen] = useState(false);
   const [shareVariant, setShareVariant] = useState<ClapbackVariant | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -254,6 +256,13 @@ export default function App() {
             const next = !soundEnabled;
             setSoundEnabled(next);
             if (next) playPop(true, 620);
+          }}
+          petsVisible={petsVisible}
+          onTogglePets={() => {
+            const next = !petsVisible;
+            setPetsVisible(next);
+            playPop(soundEnabled, next ? 660 : 420);
+            showToast(next ? '菲比和奶龙出来逛街啦 ✨' : '菲比和奶龙先去休息了 🌙');
           }}
           aiEnabled={aiSettings.enabled && Boolean(aiSettings.apiKey.trim())}
           onOpenAiSettings={() => {
@@ -464,6 +473,8 @@ export default function App() {
             showToast('Ya_yunyun 拍立得海报 PNG 已保存 ✨');
           }}
         />
+
+        <WalkingPets visible={petsVisible} />
 
         <AnimatePresence>
           {toast && (
