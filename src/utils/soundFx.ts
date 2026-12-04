@@ -99,3 +99,55 @@ export function playCopyDing(enabled: boolean) {
     osc.stop(t + 0.15);
   });
 }
+
+export function playModeShift(enabled: boolean, toViolent: boolean) {
+  if (!enabled) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  if (toViolent) {
+    // Deep cyber-gothic sub drop + crimson ignition snap
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(170, now);
+    sub.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+    subGain.gain.setValueAtTime(0.2, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    sub.connect(subGain);
+    subGain.connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.26);
+
+    const edge = ctx.createOscillator();
+    const edgeGain = ctx.createGain();
+    edge.type = 'sawtooth';
+    edge.frequency.setValueAtTime(520, now);
+    edge.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+    edgeGain.gain.setValueAtTime(0.05, now);
+    edgeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    edge.connect(edgeGain);
+    edgeGain.connect(ctx.destination);
+    edge.start(now);
+    edge.stop(now + 0.16);
+    return;
+  }
+
+  // Serene porcelain silver release chime
+  [523.25, 783.99].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const t = now + i * 0.05;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.03, t + 0.18);
+    gain.gain.setValueAtTime(0.085, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.22);
+  });
+}

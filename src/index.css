@@ -352,7 +352,94 @@ button {
 }
 
 /* ===================================================
-   The ONLY UI Button: Minimal Corner Switcher
+   View Transitions Radial Portal & Switch Suppression
+   =================================================== */
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.vt-to-sanctuary::view-transition-old(root) {
+  z-index: 2;
+}
+
+html.vt-to-sanctuary::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Synchronized Shockwave Ring & Edge Flash FX */
+.mode-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mode-fallback-curtain {
+  position: absolute;
+  inset: 0;
+}
+
+.mode-fallback-curtain.is-violent {
+  background: radial-gradient(circle at center, rgba(230, 0, 35, 0.45), rgba(4, 4, 5, 0.92) 70%);
+}
+
+.mode-fallback-curtain.is-calm {
+  background: radial-gradient(circle at center, rgba(0, 222, 200, 0.28), rgba(244, 244, 247, 0.9) 70%);
+}
+
+.mode-shockwave-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mode-shockwave-ring.is-violent {
+  border: 2.5px solid rgba(255, 23, 56, 0.92);
+  box-shadow:
+    0 0 28px rgba(230, 0, 35, 0.72),
+    inset 0 0 36px rgba(230, 0, 35, 0.42);
+}
+
+.mode-shockwave-ring.is-calm {
+  border: 2px solid rgba(0, 184, 169, 0.65);
+  box-shadow:
+    0 0 22px rgba(0, 184, 169, 0.34),
+    inset 0 0 28px rgba(255, 255, 255, 0.55);
+}
+
+.mode-edge-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mode-edge-flash.is-violent {
+  box-shadow: inset 0 0 88px rgba(230, 0, 35, 0.45);
+}
+
+.mode-edge-flash.is-calm {
+  box-shadow: inset 0 0 72px rgba(0, 184, 169, 0.24);
+}
+
+/* ===================================================
+   The ONLY UI Button: Tactical 暴力模式 Toggle Switch
    =================================================== */
 .ui-switch-btn {
   position: fixed;
@@ -361,28 +448,46 @@ button {
   z-index: 20;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
+  gap: 9px;
+  padding: 7px 12px 7px 13px;
   border-radius: 0;
   border: 1px solid var(--switch-border);
   background: var(--switch-bg);
   color: var(--switch-ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   cursor: pointer;
   backdrop-filter: blur(10px);
-  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.24s ease, transform 0.14s ease;
+  transition-property: border-color, color, background-color, box-shadow, transform;
+  transition-duration: 180ms, 180ms, 220ms, 220ms, 150ms;
+  transition-timing-function: ease-out;
   user-select: none;
+}
+
+.ui-switch-btn.is-violent {
+  border-color: rgba(230, 0, 35, 0.72);
+  color: #fff2f4;
+  box-shadow:
+    0 0 20px rgba(230, 0, 35, 0.26),
+    inset 0 0 12px rgba(230, 0, 35, 0.12);
 }
 
 .ui-switch-btn:hover {
   border-color: var(--abyss-crimson);
-  color: var(--abyss-crimson);
+  color: var(--abyss-crimson-bright);
 }
 
-.ui-switch-btn:active {
+.ui-switch-btn.is-violent:hover {
+  border-color: #ff1738;
+  color: #ffffff;
+  box-shadow:
+    0 0 26px rgba(230, 0, 35, 0.42),
+    inset 0 0 14px rgba(230, 0, 35, 0.2);
+}
+
+.ui-switch-btn:not(:disabled):active {
   transform: scale(0.96);
 }
 
@@ -391,10 +496,71 @@ button {
   outline-offset: 3px;
 }
 
-.ui-switch-glyph {
-  font-size: 14px;
+.violent-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(20, 22, 30, 0.26);
+  border: 1px solid rgba(20, 22, 30, 0.32);
+  flex-shrink: 0;
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+.ui-switch-btn.is-violent .violent-led {
+  background: #ff1738;
+  border-color: #ff6b81;
+  box-shadow: 0 0 10px rgba(255, 23, 56, 0.95);
+  animation: violent-led-pulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes violent-led-pulse {
+  0% {
+    opacity: 0.72;
+    box-shadow: 0 0 6px rgba(255, 23, 56, 0.65);
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(255, 23, 56, 1);
+  }
+}
+
+.violent-label {
   line-height: 1;
-  color: var(--abyss-crimson);
+}
+
+.violent-track {
+  width: 28px;
+  height: 14px;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  border: 1px solid rgba(20, 22, 30, 0.28);
+  background: rgba(20, 22, 30, 0.08);
+  flex-shrink: 0;
+  transition-property: background-color, border-color;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+.ui-switch-btn.is-violent .violent-track {
+  justify-content: flex-end;
+  border-color: rgba(255, 23, 56, 0.85);
+  background: rgba(230, 0, 35, 0.88);
+}
+
+.violent-thumb {
+  width: 8px;
+  height: 8px;
+  background: #14161d;
+  display: block;
+}
+
+.ui-switch-btn.is-violent .violent-thumb {
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
 }
 
 /* ===================================================
@@ -432,7 +598,48 @@ button {
   text-shadow: var(--abyss-title-shadow);
   overflow-wrap: break-word;
   min-width: 0;
-  transition: color 0.3s ease, text-shadow 0.3s ease;
+  transform-origin: left center;
+  transition-property: color, text-shadow;
+  transition-duration: 280ms;
+  transition-timing-function: ease-out;
+}
+
+.abyss-title.is-violent-kick {
+  animation: title-violent-kick 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.abyss-title.is-calm-kick {
+  animation: title-calm-kick 260ms ease-out both;
+}
+
+@keyframes title-violent-kick {
+  0% {
+    transform: translateX(-3px) skewX(-4deg);
+    text-shadow:
+      -3px 0 0 rgba(0, 222, 200, 0.72),
+      3px 0 18px rgba(255, 23, 56, 0.95);
+  }
+  45% {
+    transform: translateX(2px) skewX(2deg);
+    text-shadow:
+      2px 0 0 rgba(0, 222, 200, 0.45),
+      0 0 32px rgba(230, 0, 35, 0.85);
+  }
+  100% {
+    transform: translateX(0) skewX(0deg);
+    text-shadow: var(--abyss-title-shadow);
+  }
+}
+
+@keyframes title-calm-kick {
+  0% {
+    transform: translateY(3px);
+    opacity: 0.84;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .abyss-signature {
@@ -892,7 +1099,10 @@ button {
   .astro-spin-slow,
   .astro-spin-reverse,
   .astro-float,
-  .pet-sprite-btn.is-jumping {
+  .pet-sprite-btn.is-jumping,
+  .ui-switch-btn.is-violent .violent-led,
+  .abyss-title.is-violent-kick,
+  .abyss-title.is-calm-kick {
     animation: none;
   }
 }
