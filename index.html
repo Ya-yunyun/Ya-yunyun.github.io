@@ -6,6 +6,28 @@
     <meta name="theme-color" content="#040405" />
     <title>反怼一切 · byYA_YUNYUN</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // 旧 HTML 被缓存 + 新包文件名变了 → 白屏。这里兜一次：脚本加载失败就带时间戳重载一遍。
+      (function () {
+        try {
+          window.addEventListener(
+            'error',
+            function (e) {
+              var t = e && e.target;
+              if (!t || t.tagName !== 'SCRIPT') return;
+              var k = 'clapback_reloaded';
+              if (sessionStorage.getItem(k)) return;
+              sessionStorage.setItem(k, '1');
+              location.replace(location.pathname + '?v=' + Date.now());
+            },
+            true,
+          );
+          setTimeout(function () {
+            sessionStorage.removeItem('clapback_reloaded');
+          }, 15000);
+        } catch (err) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
