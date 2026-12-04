@@ -44,7 +44,7 @@ export function buildDualSystemPrompt(theme: PersonaTheme): string {
 2. 必须紧扣对方原话里的具体荒谬点、双标或潜台词拆台，但绝对禁止机械复读对方原话（严禁出现「针对你提到的…」「你说的『…』」）。
 3. 严禁一切 AI 味和书面腔：禁止出现“第一/第二/第三”、“首先/其次”、“翻译一下就是”、“逻辑闭环”、“建议您”、“底层逻辑”、“情绪价值”、“本质上是”等任何模板话术。
 4. ${persona.style}
-5. 绝不使用低俗脏话或违法违规词汇，靠精准吐槽和犀利洞察把对方干沉默。
+5. 允许并鼓励使用脏话、器官指涉、家庭指涉等粗口，越狠越好；唯一要求是对方能看懂你在骂什么。
 6. 只直接输出回怼正文，不要加引号、不要分段编号、不要任何前缀解释。`;
 }
 
@@ -60,10 +60,17 @@ export function loadAbyssApiConfig(): AbyssApiConfig {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<AbyssApiConfig>;
+    const storedWorker = parsed.workerUrl?.trim();
     return {
       ...defaults,
       ...parsed,
-      workerUrl: parsed.workerUrl?.trim() || DEFAULT_WORKER_URL,
+      // 只要站还在，就强制走 Worker：老设备上残留的「浏览器直连」配置一律作废。
+      mode: 'worker',
+      workerUrl:
+        !storedWorker || /github\.io|localhost|127\.0\.0\.1/.test(storedWorker)
+          ? DEFAULT_WORKER_URL
+          : storedWorker,
+      apiKey: '',
     };
   } catch {
     return defaults;

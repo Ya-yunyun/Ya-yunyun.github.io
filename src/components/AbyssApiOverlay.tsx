@@ -83,8 +83,10 @@ export function AbyssApiOverlay({
                   type="button"
                   className={`secret-tab ${draft.mode === 'direct' ? 'is-active' : ''}`}
                   onClick={() => setDraft((d) => ({ ...d, mode: 'direct' }))}
+                  disabled
+                  title="已关闭：直连模式出的回复偏软，现在统一走 Worker"
                 >
-                  浏览器直连（自用秒测）
+                  浏览器直连（已停用）
                 </button>
               </div>
 
