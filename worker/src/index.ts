@@ -17,9 +17,13 @@ interface ClapbackRequestBody {
   previousReplies?: unknown;
 }
 
-function resolveCorsOrigin(request: Request, allowedOriginsRaw: string): string | null {
+function resolveCorsOrigin(
+  request: Request,
+  allowedOriginsRaw: string,
+  requireOriginHeader: boolean,
+): string | null {
   const origin = request.headers.get('Origin');
-  if (!origin) return '*';
+  if (!origin) return requireOriginHeader ? null : '*';
   const allowed = allowedOriginsRaw
     .split(',')
     .map((s) => s.trim())
@@ -49,7 +53,14 @@ function jsonResponse(
 export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
     const url = new URL(request.url);
-    const corsOrigin = resolveCorsOrigin(request, env.ALLOWED_ORIGINS || '*');
+
+    // Simple health check (allows direct curl/browser check)
+    if (request.method === 'GET' && url.pathname === '/health') {
+      const healthCors = resolveCorsOrigin(request, env.ALLOWED_ORIGINS || '*', false);
+      return jsonResponse({ ok: true, model: env.AI_MODEL || 'deepseek-chat' }, 200, healthCors);
+    }
+
+    const corsOrigin = resolveCorsOrigin(request, env.ALLOWED_ORIGINS || '*', true);
 
     // Handle CORS preflight
     if (request.method === 'OPTIONS') {
@@ -66,11 +77,6 @@ export default {
           Vary: 'Origin',
         },
       });
-    }
-
-    // Simple health check
-    if (request.method === 'GET' && url.pathname === '/health') {
-      return jsonResponse({ ok: true, model: env.AI_MODEL || 'deepseek-chat' }, 200, corsOrigin);
     }
 
     if (request.method !== 'POST' || url.pathname !== '/api/clapback') {

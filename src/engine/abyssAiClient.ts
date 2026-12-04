@@ -8,10 +8,10 @@ export interface AbyssApiConfig {
 
 const STORAGE_KEY = 'ya_yunyun_abyss_api_v1';
 
-// Optional build-time default Worker URL (safe public endpoint, no API key!)
-const ENV_WORKER_URL = (
-  import.meta.env.VITE_CLAPBACK_WORKER_URL as string | undefined
-)?.trim() ?? '';
+// Public Cloudflare Worker proxy URL (API key is safely stored only in Cloudflare Secrets)
+const DEFAULT_WORKER_URL =
+  (import.meta.env.VITE_CLAPBACK_WORKER_URL as string | undefined)?.trim() ||
+  'https://ya-yunyun-clapback-api.yunyun3200523.workers.dev';
 
 export const ANTI_AI_SYSTEM_PROMPT = `你是一个嘴巴极毒、反应极快的真实人类网友，帮用户当场回怼那些让人无语的话。
 
@@ -26,7 +26,7 @@ export const ANTI_AI_SYSTEM_PROMPT = `你是一个嘴巴极毒、反应极快的
 export function loadAbyssApiConfig(): AbyssApiConfig {
   const defaults: AbyssApiConfig = {
     mode: 'worker',
-    workerUrl: ENV_WORKER_URL,
+    workerUrl: DEFAULT_WORKER_URL,
     baseUrl: 'https://api.deepseek.com/v1',
     apiKey: '',
     model: 'deepseek-chat',
@@ -38,7 +38,7 @@ export function loadAbyssApiConfig(): AbyssApiConfig {
     return {
       ...defaults,
       ...parsed,
-      workerUrl: parsed.workerUrl?.trim() || ENV_WORKER_URL,
+      workerUrl: parsed.workerUrl?.trim() || DEFAULT_WORKER_URL,
     };
   } catch {
     return defaults;
