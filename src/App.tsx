@@ -513,7 +513,8 @@ export default function App() {
               <p
                 className="abyss-signature"
                 onDoubleClick={() => setApiOverlayOpen(true)}
-                title="双击或按 Alt+K 配置双屏 AI 接口"
+                onClick={() => setApiOverlayOpen(true)}
+                title="点一下或按 Alt+K 配置双屏 AI 接口"
               >
                 byYA_YUNYUN
               </p>
