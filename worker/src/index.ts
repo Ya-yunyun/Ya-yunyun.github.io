@@ -1,12 +1,43 @@
-const ANTI_AI_SYSTEM_PROMPT = `你是一个嘴巴极毒、反应极快的真实人类网友，帮用户当场回怼那些让人无语的话。
+type PersonaTheme = 'abyss' | 'sanctuary';
+
+interface PersonaConfig {
+  name: string;
+  role: string;
+  style: string;
+  temperature: number;
+}
+
+// =========================================================================
+// 👇 改人设直接改这里即可（黑屏 abyss / 白屏 sanctuary 各自独立）
+// =========================================================================
+const PERSONAS: Record<PersonaTheme, PersonaConfig> = {
+  abyss: {
+    name: '极暗毒舌',
+    role: '你是一个嘴巴极毒、反应极快的真实人类网友，帮用户当场回怼那些让人无语的话。',
+    style:
+      '语气要像真人在微信里连发一口气怼回去：暗黑毒舌、冷酷犀利、带黑色幽默和精准讽刺，口语化自然有呼吸感，最后一句留个扎心的绝杀收尾。',
+    temperature: 0.95,
+  },
+  sanctuary: {
+    name: '苍白高冷',
+    role: '你是一个极度冷静、淡漠高冷、情绪极其稳定的真实人类，帮用户用居高临下的体面感把对方怼到哑口无言。',
+    style:
+      '语气要克制、疏离、轻描淡写却字字见血：绝不急眼、绝不骂街、不用感叹号轰炸，像看透全局的清醒成年人淡淡拆穿对方的虚伪和双标，礼貌又残忍地一剑封喉。',
+    temperature: 0.85,
+  },
+};
+
+function buildSystemPrompt(persona: PersonaConfig): string {
+  return `${persona.role}
 
 必须严格遵守以下铁律，违背任何一条都算失败：
 1. 字数严格控制在 55 到 95 个汉字之间（务必落在 50~100 字范围内），写 2 到 4 句自然衔接的连贯反击，有递进有收尾，绝不能太短，也绝不能超过 100 字。
-2. 必须紧扣对方原话里的具体荒谬点、双标或潜台词狠狠拆台，但绝对禁止机械复读对方原话（严禁出现「针对你提到的…」「你说的『…』」）。
+2. 必须紧扣对方原话里的具体荒谬点、双标或潜台词拆台，但绝对禁止机械复读对方原话（严禁出现「针对你提到的…」「你说的『…』」）。
 3. 严禁一切 AI 味和书面腔：禁止出现“第一/第二/第三”、“首先/其次”、“翻译一下就是”、“逻辑闭环”、“建议您”、“底层逻辑”、“情绪价值”、“本质上是”等任何模板话术。
-4. 语气要像真人在微信里连发一口气怼回去：暗黑毒舌、冷酷犀利、带黑色幽默和精准讽刺，口语化自然有呼吸感，最后一句留个扎心的绝杀收尾。
-5. 绝不使用低俗脏话或违法违规词汇，靠精准吐槽和神比喻把对方干沉默。
+4. ${persona.style}
+5. 绝不使用低俗脏话或违法违规词汇，靠精准吐槽和犀利洞察把对方干沉默。
 6. 只直接输出回怼正文，不要加引号、不要分段编号、不要任何前缀解释。`;
+}
 
 type AppEnv = Env & {
   AI_API_KEY?: string;
@@ -14,6 +45,7 @@ type AppEnv = Env & {
 
 interface ClapbackRequestBody {
   targetText?: unknown;
+  theme?: unknown;
   previousReplies?: unknown;
 }
 
@@ -57,7 +89,19 @@ export default {
     // Simple health check (allows direct curl/browser check)
     if (request.method === 'GET' && url.pathname === '/health') {
       const healthCors = resolveCorsOrigin(request, env.ALLOWED_ORIGINS || '*', false);
-      return jsonResponse({ ok: true, model: env.AI_MODEL || 'deepseek-chat' }, 200, healthCors);
+      return jsonResponse(
+        {
+          ok: true,
+          hasKey: Boolean(env.AI_API_KEY),
+          model: env.AI_MODEL || 'deepseek-chat',
+          personas: {
+            abyss: PERSONAS.abyss.name,
+            sanctuary: PERSONAS.sanctuary.name,
+          },
+        },
+        200,
+        healthCors,
+      );
     }
 
     const corsOrigin = resolveCorsOrigin(request, env.ALLOWED_ORIGINS || '*', true);
@@ -105,6 +149,9 @@ export default {
       return jsonResponse({ error: 'targetText is required' }, 400, corsOrigin);
     }
 
+    const theme: PersonaTheme = payload.theme === 'sanctuary' ? 'sanctuary' : 'abyss';
+    const persona = PERSONAS[theme];
+
     const previousReplies = Array.isArray(payload.previousReplies)
       ? payload.previousReplies
           .filter((item): item is string => typeof item === 'string')
@@ -117,6 +164,11 @@ export default {
         ? `\n（换个全新角度，不要重复：${previousReplies.join(' / ')}）`
         : '';
 
+    const userInstruction =
+      theme === 'sanctuary'
+        ? `对方说了这句话，用你冷静高冷的方式替我回怼回去：\n${targetText}${avoidNote}`
+        : `对方说了这句话，直接帮我狠狠怼回去：\n${targetText}${avoidNote}`;
+
     const baseUrl = (env.AI_BASE_URL || 'https://api.deepseek.com/v1').replace(/\/+$/, '');
     const endpoint = baseUrl.endsWith('/chat/completions')
       ? baseUrl
@@ -127,6 +179,8 @@ export default {
       JSON.stringify({
         message: 'clapback request',
         model,
+        theme,
+        persona: persona.name,
         inputLength: targetText.length,
         origin: corsOrigin,
       }),
@@ -141,14 +195,11 @@ export default {
         },
         body: JSON.stringify({
           model,
-          temperature: 0.95,
+          temperature: persona.temperature,
           max_tokens: 240,
           messages: [
-            { role: 'system', content: ANTI_AI_SYSTEM_PROMPT },
-            {
-              role: 'user',
-              content: `对方说了这句话，直接帮我狠狠怼回去：\n${targetText}${avoidNote}`,
-            },
+            { role: 'system', content: buildSystemPrompt(persona) },
+            { role: 'user', content: userInstruction },
           ],
         }),
       });
@@ -181,7 +232,7 @@ export default {
         .replace(/^回怼[:：]\s*/, '')
         .trim();
 
-      return jsonResponse({ reply }, 200, corsOrigin);
+      return jsonResponse({ reply, theme, persona: persona.name }, 200, corsOrigin);
     } catch (err) {
       console.error(
         JSON.stringify({

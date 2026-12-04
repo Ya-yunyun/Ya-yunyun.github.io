@@ -64,8 +64,10 @@ export function AbyssApiOverlay({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="secret-head">
-              <span className="secret-title">黑屏 API 接入配置</span>
-              <span className="secret-sub">仅作用于极暗深渊（黑红 UI）· 白屏始终本地高冷</span>
+              <span className="secret-title">双屏 AI 接口配置</span>
+              <span className="secret-sub">
+                黑屏（暗黑毒舌）与白屏（苍白高冷）共用此接口 · 人设在 Worker 顶部随时改
+              </span>
             </div>
 
             <form onSubmit={handleSubmit} className="secret-form">
