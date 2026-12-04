@@ -1355,23 +1355,30 @@ textarea {
    =================================================== */
 .pets-runway {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 6px;
-  height: 128px;
+  inset: 0;
   z-index: 45;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .pet-actor-wrap {
   position: absolute;
   left: 0;
-  bottom: 0;
+  bottom: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   will-change: transform;
+  pointer-events: none;
+}
+
+.pet-body-lift {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+  transform-origin: center top;
   pointer-events: none;
 }
 
@@ -1381,22 +1388,29 @@ textarea {
   background: transparent;
   padding: 0;
   margin: 0;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   outline: none;
+  user-select: none;
   transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
   -webkit-tap-highlight-color: transparent;
 }
 
-.pet-sprite-btn:hover {
-  transform: scale(1.07) translateY(-3px);
+.pet-sprite-btn:hover:not(.is-dragging) {
+  transform: scale(1.06) translateY(-2px);
 }
 
-.pet-sprite-btn:active {
-  transform: scale(0.94, 1.06);
+.pet-sprite-btn.is-dragging {
+  cursor: grabbing;
+  transform: scale(1.09);
+}
+
+.pet-sprite-btn.is-squishing {
+  transform: scale(1.11, 0.88) translateY(5px);
 }
 
 .pet-sprite-btn.is-jumping {
@@ -1420,33 +1434,57 @@ textarea {
 }
 
 .pet-sprite-canvas--phoebe {
-  filter: drop-shadow(0 6px 14px rgba(255, 139, 210, 0.42))
+  filter: drop-shadow(0 6px 14px rgba(255, 139, 210, 0.44))
     drop-shadow(0 0 8px rgba(255, 232, 163, 0.28));
 }
 
 .pet-sprite-canvas--nailong {
-  filter: drop-shadow(0 6px 14px rgba(255, 206, 68, 0.42))
-    drop-shadow(0 0 8px rgba(168, 85, 247, 0.25));
+  filter: drop-shadow(0 6px 15px rgba(255, 206, 68, 0.48))
+    drop-shadow(0 0 8px rgba(168, 85, 247, 0.28));
 }
 
 .pet-ground-glow {
-  width: 58%;
-  height: 10px;
-  margin-top: -10px;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  margin-left: -30%;
+  width: 60%;
+  height: 11px;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(255, 89, 180, 0.45) 0%,
-    rgba(168, 85, 247, 0.22) 55%,
+    rgba(255, 89, 180, 0.48) 0%,
+    rgba(168, 85, 247, 0.24) 55%,
     transparent 80%
   );
   filter: blur(2px);
   z-index: 1;
+  transition: opacity 0.1s linear;
+}
+
+.pet-hearts-layer {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.pet-heart-particle {
+  position: absolute;
+  left: -9px;
+  top: -8px;
+  font-size: 18px;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 89, 180, 0.7));
+  pointer-events: none;
 }
 
 .pet-bubble {
   position: absolute;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -1456,16 +1494,16 @@ textarea {
   font-weight: 800;
   letter-spacing: 0.03em;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
   backdrop-filter: blur(12px);
 }
 
 .pet-bubble--phoebe {
-  background: linear-gradient(135deg, rgba(255, 89, 180, 0.92), rgba(168, 85, 247, 0.92));
+  background: linear-gradient(135deg, rgba(255, 89, 180, 0.94), rgba(168, 85, 247, 0.94));
   color: #ffffff;
-  border: 1px solid rgba(255, 235, 248, 0.8);
+  border: 1px solid rgba(255, 235, 248, 0.85);
   box-shadow:
-    0 8px 20px rgba(255, 89, 180, 0.45),
+    0 8px 20px rgba(255, 89, 180, 0.48),
     inset 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 
@@ -1474,22 +1512,22 @@ textarea {
   color: #2e1065;
   border: 1.5px solid #fef9c3;
   box-shadow:
-    0 8px 22px rgba(251, 146, 60, 0.5),
-    inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    0 8px 22px rgba(251, 146, 60, 0.52),
+    inset 0 1px 2px rgba(255, 255, 255, 0.75);
 }
 
 .pet-hover-tag {
   position: absolute;
-  bottom: calc(100% + 2px);
+  bottom: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%) translateY(4px);
   white-space: nowrap;
   font-size: 11px;
   font-weight: 700;
   color: #f5e6ff;
-  background: rgba(14, 8, 30, 0.86);
-  border: 1px solid rgba(255, 179, 230, 0.42);
-  padding: 3px 9px;
+  background: rgba(14, 8, 30, 0.88);
+  border: 1px solid rgba(255, 179, 230, 0.44);
+  padding: 3px 10px;
   border-radius: 999px;
   opacity: 0;
   pointer-events: none;
@@ -1497,12 +1535,13 @@ textarea {
   z-index: 4;
 }
 
-.pet-actor-wrap:has(.pet-sprite-btn:hover) .pet-hover-tag {
+.pet-body-lift:has(.pet-sprite-btn:hover) .pet-hover-tag {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
 
-.pet-actor-wrap:has(.pet-bubble) .pet-hover-tag {
+.pet-body-lift:has(.pet-bubble) .pet-hover-tag,
+.pet-body-lift:has(.pet-sprite-btn.is-dragging) .pet-hover-tag {
   opacity: 0 !important;
 }
 
