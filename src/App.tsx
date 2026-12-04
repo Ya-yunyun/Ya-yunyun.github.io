@@ -120,28 +120,68 @@ export default function App() {
 
       try {
         const streamId = `${targetTheme}-ai-${Date.now()}`;
-        let lastPaint = 0;
+        // 本地打字机：即使网络把整段一次吐回来（部分手机浏览器会缓冲流），也逐字显示。
+        let revealed = 0;
+        let wanted = '';
+        let ticker: number | null = null;
+        const paint = (text: string) => {
+          setStreamText(text);
+          setReply({
+            id: streamId,
+            content: text,
+            target: trimmed,
+            theme: targetTheme,
+            source: 'api',
+          });
+        };
+        const tick = () => {
+          if (controller.signal.aborted) {
+            if (ticker !== null) window.clearInterval(ticker);
+            ticker = null;
+            return;
+          }
+          const remaining = wanted.length - revealed;
+          if (remaining <= 0) {
+            if (ticker !== null) window.clearInterval(ticker);
+            ticker = null;
+            return;
+          }
+          revealed = Math.min(wanted.length, revealed + Math.max(2, Math.ceil(remaining / 10)));
+          paint(wanted.slice(0, revealed));
+        };
+        const push = (full: string) => {
+          if (full.length <= revealed) return;
+          wanted = full;
+          if (ticker === null) ticker = window.setInterval(tick, 16);
+        };
+        const drain = () =>
+          new Promise<void>((resolve) => {
+            const started = Date.now();
+            const check = () => {
+              if (revealed >= wanted.length || controller.signal.aborted || Date.now() - started > 2500) {
+                resolve();
+              } else {
+                window.setTimeout(check, 24);
+              }
+            };
+            check();
+          });
+
         const aiLine = await generateDualAiReply(
           trimmed,
           targetTheme,
           recentAiRepliesRef.current[targetTheme],
           apiConfig,
           controller.signal,
-          (partial) => {
-            const now = Date.now();
-            if (now - lastPaint < 60) return;
-            lastPaint = now;
-            if (controller.signal.aborted) return;
-            setStreamText(partial);
-            setReply({
-              id: streamId,
-              content: partial,
-              target: trimmed,
-              theme: targetTheme,
-              source: 'api',
-            });
-          },
+          push,
         );
+        if (controller.signal.aborted) return;
+        push(aiLine);
+        await drain();
+        if (ticker !== null) {
+          window.clearInterval(ticker);
+          ticker = null;
+        }
         if (controller.signal.aborted) return;
 
         recentAiRepliesRef.current[targetTheme] = [
