@@ -42,7 +42,7 @@ export function ShareCardModal({
     if (!dataUrl) return;
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `clapback-card-${Date.now()}.png`;
+    link.download = `Ya_yunyun-clapback-${Date.now()}.png`;
     link.click();
     onDownloaded();
   };
@@ -61,8 +61,8 @@ export function ShareCardModal({
             className="modal-panel"
             role="dialog"
             aria-modal="true"
-            aria-label="反击海报预览"
-            style={{ maxWidth: 500 }}
+            aria-label="Ya_yunyun 拍立得反击海报预览"
+            style={{ maxWidth: 490 }}
             initial={{ opacity: 0, scale: 0.9, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.93 }}
@@ -70,49 +70,49 @@ export function ShareCardModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>
-                🖼️ 专属反击海报已就绪
+              <h2 className="idle-title-chrome" style={{ margin: 0, fontSize: 18 }}>
+                ✦ Ya_yunyun 星空拍立得海报
               </h2>
               <button
                 type="button"
-                className="neo-btn neo-btn--icon"
+                className="y2k-btn y2k-btn--icon"
                 onClick={onClose}
                 aria-label="关闭分享弹窗"
               >
-                <X size={17} strokeWidth={2.8} />
+                <X size={16} strokeWidth={2.5} />
               </button>
             </div>
 
             {dataUrl && (
               <div
                 style={{
-                  border: '2.5px solid var(--ink)',
-                  borderRadius: 14,
+                  border: '1px solid rgba(255, 186, 232, 0.45)',
+                  borderRadius: 18,
                   overflow: 'hidden',
-                  boxShadow: '4px 4px 0 var(--ink)',
+                  boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 89, 180, 0.25)',
                   marginBottom: 16,
-                  background: '#FFFBF0',
+                  background: '#0B0716',
                 }}
               >
                 <img
                   src={dataUrl}
-                  alt="生成的回怼分享海报预览"
+                  alt="生成的 Ya_yunyun 星空拍立得反击海报预览"
                   style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
               </div>
             )}
 
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-              <button type="button" className="neo-btn" onClick={onClose}>
+              <button type="button" className="y2k-btn" onClick={onClose}>
                 关闭
               </button>
               <button
                 type="button"
-                className="neo-btn neo-btn--coral"
+                className="y2k-btn y2k-btn--pink"
                 onClick={handleDownload}
               >
-                <Download size={16} strokeWidth={2.6} />
-                <span>下载高清 PNG 海报</span>
+                <Download size={15} strokeWidth={2.5} />
+                <span>保存高清拍立得 PNG</span>
               </button>
             </div>
           </motion.div>

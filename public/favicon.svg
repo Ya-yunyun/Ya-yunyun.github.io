@@ -1,4 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="#FFE135" stroke="#141414" stroke-width="4"/>
-  <path d="M35 12L17 36h13l-2 16 19-25H34l1-15z" fill="#FF3B6B" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1038"/>
+      <stop offset="55%" stop-color="#3B1259"/>
+      <stop offset="100%" stop-color="#FF4FA3"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#F5D0FE"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="18" fill="url(#bg)" stroke="#F5D0FE" stroke-width="2.2"/>
+  <path d="M32 10 C33.5 23 41 30.5 54 32 C41 33.5 33.5 41 32 54 C30.5 41 23 33.5 10 32 C23 30.5 30.5 23 32 10 Z" fill="url(#chrome)"/>
+  <circle cx="49" cy="15" r="2.6" fill="#67E8F9"/>
 </svg>

@@ -1,5 +1,6 @@
-import { Bookmark, Cpu, Volume2, VolumeX, Zap } from 'lucide-react';
+import { Bookmark, Cpu, Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'motion/react';
+import { ChromeStar } from './Y2KDecor';
 
 interface HeaderMarqueeProps {
   soundEnabled: boolean;
@@ -11,11 +12,11 @@ interface HeaderMarqueeProps {
 }
 
 const TICKER_ITEMS = [
-  '⚡ 拒绝内耗，当场回怼',
-  '🍵 林黛玉阴阳 · 职场太极 · 发疯创飞 · 逻辑拆台',
-  '🎯 粘贴对方原话，一键生成 3 种角度精准反杀',
-  '💥 别等深夜洗澡才想起怎么吵赢',
-  '✨ CLAPBACK LAB · 你的随身满级嘴替',
+  '✦ YA_YUNYUN.GITHUB.IO ✦',
+  '♡ 甜酷紫粉 · 液态银 Y2K 嘴替终端',
+  '⚡ 粘贴对方原话，一键生成 3 种角度精准反杀',
+  '✧ 保持可爱，绝不内耗 · 当场优雅创飞',
+  '★ CLAPBACK_OS v2.0 · MADE FOR Ya_yunyun',
 ];
 
 export function HeaderMarquee({
@@ -37,58 +38,82 @@ export function HeaderMarquee({
       </div>
 
       <div className="app-shell" style={{ paddingBottom: 0 }}>
-        <header className="top-header">
-        <div className="brand-lockup">
-          <motion.div
-            className="brand-badge"
-            whileHover={{ rotate: 10, scale: 1.08 }}
-            whileTap={{ scale: 0.94 }}
-          >
-            <Zap size={28} strokeWidth={2.8} fill="#FF3B6B" color="#141414" />
-          </motion.div>
+        {/* Y2K Millennium Window Bar */}
+        <div className="y2k-window-bar">
+          <div className="y2k-win-dots" aria-hidden="true">
+            <span className="y2k-dot" style={{ background: '#FF59B4', color: '#FF59B4' }} />
+            <span className="y2k-dot" style={{ background: '#C084FC', color: '#C084FC' }} />
+            <span className="y2k-dot" style={{ background: '#67E8F9', color: '#67E8F9' }} />
+          </div>
 
-          <div className="brand-title-wrap">
-            <div className="brand-title-row">
-              <h1 className="brand-title">嘴替反击实验室</h1>
-              <span className="brand-pill">CLAPBACK LAB</span>
-            </div>
-            <p className="brand-subtitle">
-              投喂那句让你血压飙升的话，立刻发射高能回怼弹药
-            </p>
+          <div className="y2k-win-path">
+            <span>♡</span>
+            <span>Ya_yunyun // CLAPBACK_OS.EXE</span>
+          </div>
+
+          <div className="y2k-win-status">
+            <span className="status-pulse" />
+            <span>ONLINE · Y2K</span>
           </div>
         </div>
 
-        <div className="header-actions">
-          <button
-            type="button"
-            className={`neo-btn neo-btn--icon ${soundEnabled ? 'neo-btn--yellow' : ''}`}
-            onClick={onToggleSound}
-            title={soundEnabled ? '关闭交互音效' : '开启交互音效'}
-            aria-label={soundEnabled ? '关闭交互音效' : '开启交互音效'}
-          >
-            {soundEnabled ? <Volume2 size={17} strokeWidth={2.5} /> : <VolumeX size={17} strokeWidth={2.5} />}
-          </button>
+        {/* Frosted Glass Brand Header */}
+        <header className="top-header-glass">
+          <div className="brand-lockup">
+            <motion.div
+              className="brand-orb"
+              whileHover={{ rotate: 18, scale: 1.07 }}
+              whileTap={{ scale: 0.94 }}
+            >
+              <ChromeStar size={32} />
+            </motion.div>
 
-          <button
-            type="button"
-            className={`neo-btn ${aiEnabled ? 'neo-btn--mint' : ''}`}
-            onClick={onOpenAiSettings}
-          >
-            <Cpu size={16} strokeWidth={2.5} />
-            <span>{aiEnabled ? 'AI 增强已开' : '引擎模式'}</span>
-          </button>
+            <div className="brand-title-wrap">
+              <div className="brand-title-row">
+                <h1 className="brand-title">嘴替反击实验室</h1>
+                <span className="brand-signature-pill">✦ by Ya_yunyun</span>
+              </div>
+              <p className="brand-subtitle">
+                投喂那句让你血压飙升的话，甜酷满级嘴替立刻替你反杀 ✨
+              </p>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            className="neo-btn neo-btn--dark"
-            onClick={onOpenVault}
-          >
-            <Bookmark size={16} strokeWidth={2.5} />
-            <span>弹药库</span>
-            {vaultCount > 0 && <span className="badge-count">{vaultCount}</span>}
-          </button>
-        </div>
-      </header>
+          <div className="header-actions">
+            <button
+              type="button"
+              className={`y2k-btn y2k-btn--icon ${soundEnabled ? 'y2k-btn--cyan' : ''}`}
+              onClick={onToggleSound}
+              title={soundEnabled ? '关闭交互音效' : '开启交互音效'}
+              aria-label={soundEnabled ? '关闭交互音效' : '开启交互音效'}
+            >
+              {soundEnabled ? (
+                <Volume2 size={17} strokeWidth={2.3} />
+              ) : (
+                <VolumeX size={17} strokeWidth={2.3} />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className={`y2k-btn ${aiEnabled ? 'y2k-btn--cyan' : ''}`}
+              onClick={onOpenAiSettings}
+            >
+              <Cpu size={15} strokeWidth={2.3} />
+              <span>{aiEnabled ? 'AI 增强已开' : '引擎模式'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="y2k-btn y2k-btn--chrome"
+              onClick={onOpenVault}
+            >
+              <Bookmark size={15} strokeWidth={2.5} />
+              <span>弹药库</span>
+              {vaultCount > 0 && <span className="badge-count">{vaultCount}</span>}
+            </button>
+          </div>
+        </header>
       </div>
     </>
   );

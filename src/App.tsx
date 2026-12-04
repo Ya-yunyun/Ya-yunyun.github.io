@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Dices, Eraser, Flame, Sparkles, Zap } from 'lucide-react';
+import { Dices, Eraser, Flame, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ApiSettingsModal } from './components/ApiSettingsModal';
 import { FirepowerMeter } from './components/FirepowerMeter';
@@ -9,6 +9,7 @@ import { PersonaPicker } from './components/PersonaPicker';
 import { ResultStage } from './components/ResultStage';
 import { ShareCardModal } from './components/ShareCardModal';
 import { VaultDrawer } from './components/VaultDrawer';
+import { ChromeStar, StarfieldBackdrop } from './components/Y2KDecor';
 import { generateAiClapback } from './engine/llmClient';
 import { analyzeTargetText, generateLocalClapback } from './engine/localClapback';
 import { PERSONA_MAP, PRESET_PROMPTS, SCENE_LABELS } from './engine/personas';
@@ -109,11 +110,11 @@ export default function App() {
   const fireBurstConfetti = (pId: PersonaId, fp: FirepowerLevel) => {
     const persona = PERSONA_MAP[pId];
     confetti({
-      particleCount: fp >= 3 ? 52 : 28,
+      particleCount: fp >= 3 ? 52 : 30,
       spread: fp >= 3 ? 78 : 56,
       startVelocity: fp >= 3 ? 34 : 24,
       origin: { y: 0.62, x: 0.52 },
-      colors: [persona.accentColor, '#FFE135', '#FF3B6B', '#141414'],
+      colors: [persona.accentColor, '#FF59B4', '#C084FC', '#67E8F9', '#F8FAFC'],
       disableForReducedMotion: true,
     });
   };
@@ -144,7 +145,7 @@ export default function App() {
 
     if (!input) {
       playPop(soundEnabled, 280);
-      showToast('先输入一句让你血压飙升的话吧 👆');
+      showToast('先输入一句让你血压飙升的话吧 ✨');
       textareaRef.current?.focus();
       return;
     }
@@ -175,7 +176,6 @@ export default function App() {
       }
     }
 
-    // Brief energetic charge beat for local generation so the animation feels juicy & deliberate
     window.setTimeout(() => {
       const localRes = generateLocalClapback(input, chosenPersona, firepower);
       setResult(localRes);
@@ -213,7 +213,7 @@ export default function App() {
       document.body.removeChild(ta);
     }
     playCopyDing(soundEnabled);
-    showToast('已复制回怼文案，直接去发送！⚡');
+    showToast('已复制回怼文案，直接去反杀！✦');
   };
 
   const isVariantSaved = (content: string) =>
@@ -225,7 +225,7 @@ export default function App() {
     const exists = favorites.find((item) => item.content === variant.content);
     if (exists) {
       setFavorites((prev) => prev.filter((item) => item.id !== exists.id));
-      showToast('已从弹药库移除');
+      showToast('已移出 Ya_yunyun 弹药库');
     } else {
       const item: SavedClapbackItem = {
         id: `fav-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -239,237 +239,245 @@ export default function App() {
         isFavorite: true,
       };
       setFavorites((prev) => [item, ...prev]);
-      showToast('已收入嘴替弹药库 ⭐');
+      showToast('已收入 Ya_yunyun 弹药库 ✨');
     }
   };
 
   return (
-    <div>
-      <HeaderMarquee
-        soundEnabled={soundEnabled}
-        onToggleSound={() => {
-          const next = !soundEnabled;
-          setSoundEnabled(next);
-          if (next) playPop(true, 620);
-        }}
-        aiEnabled={aiSettings.enabled && Boolean(aiSettings.apiKey.trim())}
-        onOpenAiSettings={() => {
-          playPop(soundEnabled, 520);
-          setApiModalOpen(true);
-        }}
-        vaultCount={favorites.length}
-        onOpenVault={() => {
-          playPop(soundEnabled, 520);
-          setVaultOpen(true);
-        }}
-      />
+    <>
+      <StarfieldBackdrop />
 
-      <main className="app-shell" style={{ paddingTop: 0 }}>
-        <div className="workbench-grid">
-          {/* Left Control Column */}
-          <div className="left-stack">
-            {/* Step 01: Target Input */}
-            <section className="neo-card section-card">
-              <div className="section-head">
-                <h2 className="section-title">
-                  <span className="step-tag">01</span>
-                  <span>粘贴让你想回怼的原话</span>
-                </h2>
+      <div className="page-layer">
+        <HeaderMarquee
+          soundEnabled={soundEnabled}
+          onToggleSound={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            if (next) playPop(true, 620);
+          }}
+          aiEnabled={aiSettings.enabled && Boolean(aiSettings.apiKey.trim())}
+          onOpenAiSettings={() => {
+            playPop(soundEnabled, 520);
+            setApiModalOpen(true);
+          }}
+          vaultCount={favorites.length}
+          onOpenVault={() => {
+            playPop(soundEnabled, 520);
+            setVaultOpen(true);
+          }}
+        />
 
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button
-                    type="button"
-                    className="preset-chip"
-                    style={{ padding: '4px 10px', fontSize: 12 }}
-                    onClick={() => handleRandomPreset(false)}
-                    title="随机换一句常见离谱发言"
-                  >
-                    <Dices size={14} strokeWidth={2.5} />
-                    <span>随机靶子</span>
-                  </button>
-                  {targetText && (
+        <main className="app-shell" style={{ paddingTop: 0 }}>
+          <div className="workbench-grid">
+            {/* Left Control Column */}
+            <div className="left-stack">
+              {/* Step 01: Target Input */}
+              <section className="glass-card section-card">
+                <div className="section-head">
+                  <h2 className="section-title">
+                    <span className="step-tag">01</span>
+                    <span>粘贴让你想回怼的原话</span>
+                  </h2>
+
+                  <div style={{ display: 'flex', gap: 6 }}>
                     <button
                       type="button"
                       className="preset-chip"
-                      style={{ padding: '4px 9px', fontSize: 12 }}
-                      onClick={() => {
-                        playPop(soundEnabled, 360);
-                        setTargetText('');
-                        textareaRef.current?.focus();
-                      }}
-                      title="清空输入"
+                      style={{ padding: '4px 10px', fontSize: 12 }}
+                      onClick={() => handleRandomPreset(false)}
+                      title="随机换一句常见离谱发言"
                     >
-                      <Eraser size={13} strokeWidth={2.5} />
-                      <span>清空</span>
+                      <Dices size={14} strokeWidth={2.3} />
+                      <span>随机靶子</span>
                     </button>
-                  )}
+                    {targetText && (
+                      <button
+                        type="button"
+                        className="preset-chip"
+                        style={{ padding: '4px 9px', fontSize: 12 }}
+                        onClick={() => {
+                          playPop(soundEnabled, 360);
+                          setTargetText('');
+                          textareaRef.current?.focus();
+                        }}
+                        title="清空输入"
+                      >
+                        <Eraser size={13} strokeWidth={2.3} />
+                        <span>清空</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="target-textarea-wrap">
-                <textarea
-                  ref={textareaRef}
-                  className="target-textarea"
-                  placeholder="把对方发来的奇葩言论粘贴到这里，比如：「年轻人不要太看重钱，加班是福报」「大家都是朋友帮个忙计较什么」..."
-                  value={targetText}
-                  maxLength={320}
-                  onChange={(e) => setTargetText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                      e.preventDefault();
-                      void handleGenerate();
-                    }
-                  }}
-                />
-                <div className="textarea-footer-meta">
-                  {liveSceneLabel && (
-                    <span className="detected-scene-mini">🔍 {liveSceneLabel}</span>
-                  )}
-                  <span className="char-counter">{targetText.length} / 320</span>
+                <div className="target-textarea-wrap">
+                  <textarea
+                    ref={textareaRef}
+                    className="target-textarea"
+                    placeholder="把对方发来的奇葩言论粘贴到这里，比如：「年轻人不要太看重钱，加班是福报」「大家都是朋友帮个忙计较什么」..."
+                    value={targetText}
+                    maxLength={320}
+                    onChange={(e) => setTargetText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        void handleGenerate();
+                      }
+                    }}
+                  />
+                  <div className="textarea-footer-meta">
+                    {liveSceneLabel && (
+                      <span className="detected-scene-mini">✦ {liveSceneLabel}</span>
+                    )}
+                    <span className="char-counter">{targetText.length} / 320</span>
+                  </div>
                 </div>
-              </div>
 
-              <div className="preset-label-row">
-                <span>🎯 一键填入高频血压飙升场景：</span>
-              </div>
-              <div className="preset-chips">
-                {PRESET_PROMPTS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className="preset-chip"
-                    onClick={() => handleApplyPreset(preset, false)}
-                  >
-                    <span>{preset.emoji}</span>
-                    <span>{preset.label}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
+                <div className="preset-label-row">
+                  <span>✦ 一键填入高频血压飙升场景：</span>
+                </div>
+                <div className="preset-chips">
+                  {PRESET_PROMPTS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="preset-chip"
+                      onClick={() => handleApplyPreset(preset, false)}
+                    >
+                      <span>{preset.emoji}</span>
+                      <span>{preset.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
 
-            {/* Step 02: Persona Picker */}
-            <PersonaPicker
-              selected={personaId}
-              onSelect={(id) => {
-                playPop(soundEnabled, 540);
-                setPersonaId(id);
+              {/* Step 02: Persona Picker */}
+              <PersonaPicker
+                selected={personaId}
+                onSelect={(id) => {
+                  playPop(soundEnabled, 540);
+                  setPersonaId(id);
+                }}
+              />
+
+              {/* Step 03: Firepower Meter */}
+              <FirepowerMeter
+                level={firepower}
+                onChange={(lv) => {
+                  playFirepowerClick(soundEnabled, lv);
+                  setFirepower(lv);
+                }}
+              />
+
+              {/* Glossy Y2K Launch CTA */}
+              <motion.button
+                type="button"
+                className="launch-cta"
+                whileTap={{ scale: 0.98 }}
+                disabled={isLoading}
+                onClick={() => void handleGenerate()}
+              >
+                {isLoading ? (
+                  <>
+                    <Sparkles size={19} strokeWidth={2.5} />
+                    <span>能量装填中...</span>
+                  </>
+                ) : (
+                  <>
+                    <ChromeStar size={21} />
+                    <span>{result ? '重新开怼！再来三发' : '立刻开怼！发射反击'}</span>
+                    <Flame size={18} strokeWidth={2.4} />
+                    <span className="kbd-hint">Ctrl + Enter</span>
+                  </>
+                )}
+              </motion.button>
+            </div>
+
+            {/* Right Result Stage */}
+            <ResultStage
+              result={result}
+              isLoading={isLoading}
+              errorMessage={errorMessage}
+              activeVariantIdx={activeVariantIdx}
+              onSelectVariant={(idx) => {
+                playPop(soundEnabled, 580 + idx * 45);
+                setActiveVariantIdx(idx);
               }}
-            />
-
-            {/* Step 03: Firepower Meter */}
-            <FirepowerMeter
-              level={firepower}
-              onChange={(lv) => {
-                playFirepowerClick(soundEnabled, lv);
-                setFirepower(lv);
+              onReroll={() => void handleGenerate()}
+              onCopy={handleCopy}
+              onToggleFavorite={handleToggleFavorite}
+              isVariantSaved={isVariantSaved}
+              onOpenShareCard={(v) => {
+                playPop(soundEnabled, 600);
+                setShareVariant(v);
               }}
+              onTryRandomPreset={() => handleRandomPreset(true)}
             />
-
-            {/* Giant Tactile Launch Button */}
-            <motion.button
-              type="button"
-              className="launch-cta"
-              whileTap={{ scale: 0.985 }}
-              disabled={isLoading}
-              onClick={() => void handleGenerate()}
-            >
-              {isLoading ? (
-                <>
-                  <Sparkles size={20} strokeWidth={2.8} />
-                  <span>弹药装填中...</span>
-                </>
-              ) : (
-                <>
-                  <Zap size={21} strokeWidth={3} fill="#FFE135" color="#141414" />
-                  <span>{result ? '重新开怼！再来三发' : '立刻开怼！生成反击'}</span>
-                  <Flame size={19} strokeWidth={2.6} />
-                  <span className="kbd-hint">Ctrl + Enter</span>
-                </>
-              )}
-            </motion.button>
           </div>
 
-          {/* Right Result Stage */}
-          <ResultStage
-            result={result}
-            isLoading={isLoading}
-            errorMessage={errorMessage}
-            activeVariantIdx={activeVariantIdx}
-            onSelectVariant={(idx) => {
-              playPop(soundEnabled, 580 + idx * 45);
-              setActiveVariantIdx(idx);
-            }}
-            onReroll={() => void handleGenerate()}
-            onCopy={handleCopy}
-            onToggleFavorite={handleToggleFavorite}
-            isVariantSaved={isVariantSaved}
-            onOpenShareCard={(v) => {
-              playPop(soundEnabled, 600);
-              setShareVariant(v);
-            }}
-            onTryRandomPreset={() => handleRandomPreset(true)}
-          />
-        </div>
-      </main>
+          <footer className="y2k-footer">
+            <span>✦</span>
+            <span>Ya_yunyun · 嘴替反击实验室</span>
+            <span>//</span>
+            <span>ya-yunyun.github.io</span>
+            <span>✦</span>
+          </footer>
+        </main>
 
-      {/* Vault Drawer */}
-      <VaultDrawer
-        open={vaultOpen}
-        onClose={() => setVaultOpen(false)}
-        favorites={favorites}
-        history={history}
-        onCopy={handleCopy}
-        onDeleteFavorite={(id) => {
-          setFavorites((prev) => prev.filter((item) => item.id !== id));
-          showToast('已删除该条收藏');
-        }}
-        onClearHistory={() => {
-          setHistory([]);
-          showToast('历史记录已清空');
-        }}
-        onReuseTarget={(txt) => {
-          setTargetText(txt);
-          textareaRef.current?.focus();
-        }}
-      />
+        <VaultDrawer
+          open={vaultOpen}
+          onClose={() => setVaultOpen(false)}
+          favorites={favorites}
+          history={history}
+          onCopy={handleCopy}
+          onDeleteFavorite={(id) => {
+            setFavorites((prev) => prev.filter((item) => item.id !== id));
+            showToast('已删除该条收藏');
+          }}
+          onClearHistory={() => {
+            setHistory([]);
+            showToast('历史记录已清空');
+          }}
+          onReuseTarget={(txt) => {
+            setTargetText(txt);
+            textareaRef.current?.focus();
+          }}
+        />
 
-      {/* Optional AI Settings Modal */}
-      <ApiSettingsModal
-        open={apiModalOpen}
-        settings={aiSettings}
-        onSave={(next) => {
-          setAiSettings(next);
-          playCopyDing(soundEnabled);
-          showToast(next.enabled ? '已切换至自定义 AI 引擎 ✨' : '已切换至本地鬼才引擎 ⚡');
-        }}
-        onClose={() => setApiModalOpen(false)}
-      />
+        <ApiSettingsModal
+          open={apiModalOpen}
+          settings={aiSettings}
+          onSave={(next) => {
+            setAiSettings(next);
+            playCopyDing(soundEnabled);
+            showToast(next.enabled ? '已切换至自定义 AI 引擎 ✨' : '已切换至本地鬼才引擎 ✦');
+          }}
+          onClose={() => setApiModalOpen(false)}
+        />
 
-      {/* Share Card PNG Modal */}
-      <ShareCardModal
-        open={Boolean(shareVariant)}
-        result={result}
-        variant={shareVariant}
-        onClose={() => setShareVariant(null)}
-        onDownloaded={() => {
-          playCopyDing(soundEnabled);
-          showToast('反击海报 PNG 已保存到本地 🖼️');
-        }}
-      />
+        <ShareCardModal
+          open={Boolean(shareVariant)}
+          result={result}
+          variant={shareVariant}
+          onClose={() => setShareVariant(null)}
+          onDownloaded={() => {
+            playCopyDing(soundEnabled);
+            showToast('Ya_yunyun 拍立得海报 PNG 已保存 ✨');
+          }}
+        />
 
-      {/* Floating Toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            className="toast-float"
-            initial={{ opacity: 0, y: 20, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.94 }}
-          >
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              className="toast-float"
+              initial={{ opacity: 0, y: 20, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.94 }}
+            >
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
   );
 }

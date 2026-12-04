@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { FIREPOWER_META, IDLE_STICKER_QUOTES, PERSONA_MAP } from '../engine/personas';
 import type { ClapbackResult, ClapbackVariant } from '../types';
+import { ChromeStar, Y2KOrbitalEmblem } from './Y2KDecor';
 
 interface ResultStageProps {
   result: ClapbackResult | null;
@@ -54,7 +55,6 @@ export function ResultStage({
   }, [result]);
 
   useEffect(() => {
-    // Stop speech synthesis whenever variant or result changes
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
@@ -80,7 +80,7 @@ export function ResultStage({
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'zh-CN';
     utter.rate = 1.06;
-    utter.pitch = 1.05;
+    utter.pitch = 1.06;
     utter.onend = () => setIsSpeaking(false);
     utter.onerror = () => setIsSpeaking(false);
     setIsSpeaking(true);
@@ -89,20 +89,20 @@ export function ResultStage({
 
   if (isLoading) {
     return (
-      <section className="neo-card result-stage-card" aria-live="polite">
+      <section className="glass-card result-stage-card" aria-live="polite">
         <div className="loading-stage">
           <motion.div
             className="spin-zap"
-            animate={{ rotate: [0, -12, 12, -8, 0], scale: [1, 1.12, 1] }}
-            transition={{ duration: 0.7, repeat: Infinity }}
+            animate={{ rotate: [0, 90, 180, 270, 360], scale: [1, 1.12, 1] }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
           >
-            ⚡
+            <ChromeStar size={40} />
           </motion.div>
-          <h3 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>
-            正在扫描逻辑漏洞、装填高能嘴替...
+          <h3 className="idle-title-chrome" style={{ margin: 0, fontSize: 20 }}>
+            正在扫描逻辑漏洞 · 装填高能嘴替...
           </h3>
-          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-muted)', fontWeight: 600 }}>
-            正在为您调配 3 套不同角度的反击方案
+          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-muted)', fontWeight: 500 }}>
+            Ya_yunyun 终端正在调配 3 套不同角度的反击方案 ✨
           </p>
         </div>
       </section>
@@ -111,35 +111,31 @@ export function ResultStage({
 
   if (!result) {
     return (
-      <section className="neo-card result-stage-card">
+      <section className="glass-card result-stage-card">
         <div className="idle-stage">
-          <div className="idle-radar-ring" aria-hidden="true">
-            🎯
-          </div>
+          <Y2KOrbitalEmblem />
 
           <div>
-            <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 900 }}>
-              嘴替发射靶场 · 待命中
-            </h2>
+            <h2 className="idle-title-chrome">Ya_yunyun 反击靶场 · 待命中</h2>
             <p
               style={{
                 margin: 0,
-                fontSize: 14,
+                fontSize: 13.5,
                 color: 'var(--ink-muted)',
-                fontWeight: 600,
-                maxWidth: 390,
-                lineHeight: 1.6,
+                fontWeight: 500,
+                maxWidth: 400,
+                lineHeight: 1.65,
               }}
             >
-              在左侧粘贴一句让你无语的话，选好流派与火力，按下「开怼」即刻生成 3 条针锋相对的回击！
+              在左侧粘贴一句让你无语的话，挑好人格和火力，按下「开怼」即刻生成 3 条针锋相对的甜酷回击！
             </p>
           </div>
 
           <AnimatePresence mode="wait">
             <motion.div
               key={idleQuoteIdx}
-              initial={{ opacity: 0, y: 10, rotate: -2 }}
-              animate={{ opacity: 1, y: 0, rotate: -1 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.28 }}
               className="idle-quote-sticker"
@@ -150,12 +146,12 @@ export function ResultStage({
 
           <button
             type="button"
-            className="neo-btn neo-btn--yellow"
+            className="y2k-btn y2k-btn--pink"
             onClick={onTryRandomPreset}
-            style={{ marginTop: 4 }}
+            style={{ marginTop: 4, padding: '11px 20px' }}
           >
-            <Sparkles size={16} strokeWidth={2.5} />
-            <span>先随机试一发经典名场面</span>
+            <Sparkles size={15} strokeWidth={2.5} />
+            <span>先随机试一发名场面</span>
           </button>
         </div>
       </section>
@@ -169,18 +165,18 @@ export function ResultStage({
   const isCopied = copiedId === variant.id;
 
   return (
-    <section className="neo-card result-stage-card" aria-live="polite">
+    <section className="glass-card result-stage-card" aria-live="polite">
       {errorMessage && (
         <div
           style={{
             marginBottom: 12,
-            padding: '10px 13px',
-            borderRadius: 12,
-            border: '2px solid var(--ink)',
-            background: '#FFE4E6',
-            color: '#9F1239',
+            padding: '10px 14px',
+            borderRadius: 14,
+            border: '1px solid rgba(255, 89, 180, 0.55)',
+            background: 'rgba(255, 46, 147, 0.16)',
+            color: '#FBCFE8',
             fontSize: 12.5,
-            fontWeight: 700,
+            fontWeight: 600,
           }}
         >
           ⚠️ {errorMessage}（已自动降级使用本地鬼才引擎生成）
@@ -190,7 +186,7 @@ export function ResultStage({
       {/* Target Echo Strip */}
       <div className="target-echo-bar">
         <p className="target-echo-text">
-          <strong style={{ color: 'var(--ink)' }}>靶子原话：</strong>「{result.targetText}」
+          <strong style={{ color: '#FBCFE8' }}>靶子原话：</strong>「{result.targetText}」
         </p>
         <span className="scene-badge">{result.sceneLabel}</span>
       </div>
@@ -215,31 +211,35 @@ export function ResultStage({
           style={{
             marginLeft: 'auto',
             fontSize: 11.5,
-            fontWeight: 800,
+            fontWeight: 700,
             color: 'var(--ink-subtle)',
           }}
         >
-          {result.source === 'ai' ? '✨ AI 引擎' : '⚡ 本地鬼才引擎'} · {fpMeta.shortLabel}
+          {result.source === 'ai' ? '✨ AI 引擎' : '✦ 本地鬼才'} · {fpMeta.shortLabel}
         </span>
       </div>
 
-      {/* Main Clapback Poster */}
+      {/* Main Clapback Holo Card */}
       <AnimatePresence mode="wait">
         <motion.div
           key={`${result.id}-${variant.id}`}
-          initial={{ opacity: 0, y: 14, scale: 0.97, rotate: -0.6 }}
-          animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-          exit={{ opacity: 0, y: -10, scale: 0.98 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.98 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
           className="clapback-poster"
-          style={{ backgroundColor: persona.accentBg }}
+          style={{
+            background: `linear-gradient(145deg, ${persona.accentBg}, rgba(23, 12, 44, 0.92))`,
+            borderColor: `${persona.accentColor}80`,
+          }}
         >
           <div className="poster-header">
             <span
               className="persona-ribbon"
               style={{
-                backgroundColor: persona.accentColor,
-                color: persona.id === 'cold' ? '#FFE135' : '#FFFFFF',
+                background: `linear-gradient(135deg, ${persona.accentColor}40, rgba(15, 7, 32, 0.72))`,
+                color: persona.accentText,
+                borderColor: `${persona.accentColor}99`,
               }}
             >
               <span>{persona.emoji}</span>
@@ -248,13 +248,13 @@ export function ResultStage({
               </span>
             </span>
 
-            <span className="stamp-seal">{persona.stampText}</span>
+            <span className="stamp-seal">✦ {persona.stampText}</span>
           </div>
 
           <p className="clapback-body-text">{variant.content}</p>
 
           <div className="delivery-tip-box">
-            <Lightbulb size={15} strokeWidth={2.5} style={{ flexShrink: 0, color: '#D97706' }} />
+            <Lightbulb size={15} strokeWidth={2.3} style={{ flexShrink: 0, color: '#F9A8D4' }} />
             <span>{variant.deliveryTip}</span>
           </div>
         </motion.div>
@@ -263,9 +263,24 @@ export function ResultStage({
       {/* Battle Metrics */}
       <div className="metrics-row">
         {[
-          { label: '💥 杀伤力', value: variant.metrics.damage, color: '#FF3B6B' },
-          { label: '🍵 阴阳度', value: variant.metrics.sarcasm, color: '#7C3AED' },
-          { label: '🎩 体面值', value: variant.metrics.elegance, color: '#00C896' },
+          {
+            label: '💥 杀伤力',
+            value: variant.metrics.damage,
+            color: '#FF59B4',
+            grad: 'linear-gradient(90deg, #FF59B4, #F43F5E)',
+          },
+          {
+            label: '🎀 阴阳度',
+            value: variant.metrics.sarcasm,
+            color: '#C084FC',
+            grad: 'linear-gradient(90deg, #C084FC, #818CF8)',
+          },
+          {
+            label: '✨ 体面值',
+            value: variant.metrics.elegance,
+            color: '#67E8F9',
+            grad: 'linear-gradient(90deg, #67E8F9, #34D399)',
+          },
         ].map((m) => (
           <div key={m.label} className="metric-box">
             <div className="metric-head">
@@ -280,7 +295,7 @@ export function ResultStage({
                 initial={{ width: 0 }}
                 animate={{ width: `${m.value}%` }}
                 transition={{ duration: 0.45, ease: 'easeOut' }}
-                style={{ backgroundColor: m.color }}
+                style={{ background: m.grad, boxShadow: `0 0 10px ${m.color}99` }}
               />
             </div>
           </div>
@@ -291,49 +306,45 @@ export function ResultStage({
       <div className="result-actions">
         <button
           type="button"
-          className={`neo-btn ${isCopied ? 'neo-btn--mint' : 'neo-btn--yellow'}`}
+          className={`y2k-btn ${isCopied ? 'y2k-btn--cyan' : 'y2k-btn--pink'}`}
           onClick={() => handleCopyClick(variant)}
         >
-          {isCopied ? <Check size={16} strokeWidth={3} /> : <Copy size={16} strokeWidth={2.5} />}
+          {isCopied ? <Check size={15} strokeWidth={2.8} /> : <Copy size={15} strokeWidth={2.3} />}
           <span>{isCopied ? '已复制，快去发！' : '一键复制'}</span>
         </button>
 
-        <button
-          type="button"
-          className="neo-btn"
-          onClick={onReroll}
-        >
-          <RefreshCw size={15} strokeWidth={2.6} />
+        <button type="button" className="y2k-btn" onClick={onReroll}>
+          <RefreshCw size={14} strokeWidth={2.4} />
           <span>再换三发</span>
         </button>
 
         <button
           type="button"
-          className={`neo-btn ${saved ? 'neo-btn--coral' : ''}`}
+          className={`y2k-btn ${saved ? 'y2k-btn--pink' : ''}`}
           onClick={() => onToggleFavorite(variant)}
           title={saved ? '移出弹药库' : '收藏到弹药库'}
         >
-          <Bookmark size={15} strokeWidth={2.5} fill={saved ? 'currentColor' : 'none'} />
+          <Bookmark size={14} strokeWidth={2.4} fill={saved ? 'currentColor' : 'none'} />
           <span>{saved ? '已收藏' : '收藏'}</span>
         </button>
 
         <button
           type="button"
-          className={`neo-btn neo-btn--icon ${isSpeaking ? 'neo-btn--mint' : ''}`}
+          className={`y2k-btn y2k-btn--icon ${isSpeaking ? 'y2k-btn--cyan' : ''}`}
           onClick={() => handleSpeakToggle(variant.content)}
           title={isSpeaking ? '停止朗读' : '听听回怼语气'}
           aria-label={isSpeaking ? '停止朗读' : '听听回怼语气'}
         >
-          {isSpeaking ? <VolumeX size={16} strokeWidth={2.5} /> : <Volume2 size={16} strokeWidth={2.5} />}
+          {isSpeaking ? <VolumeX size={15} strokeWidth={2.3} /> : <Volume2 size={15} strokeWidth={2.3} />}
         </button>
 
         <button
           type="button"
-          className="neo-btn neo-btn--dark"
+          className="y2k-btn y2k-btn--chrome"
           onClick={() => onOpenShareCard(variant)}
         >
-          <ImageIcon size={15} strokeWidth={2.5} />
-          <span>生成卡片图</span>
+          <ImageIcon size={15} strokeWidth={2.4} />
+          <span>拍立得海报</span>
         </button>
       </div>
     </section>

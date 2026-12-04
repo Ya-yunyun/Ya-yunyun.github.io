@@ -10,14 +10,14 @@ interface PersonaPickerProps {
 
 export function PersonaPicker({ selected, onSelect }: PersonaPickerProps) {
   return (
-    <section className="neo-card section-card">
+    <section className="glass-card section-card">
       <div className="section-head">
         <h2 className="section-title">
           <span className="step-tag">02</span>
-          <span>选择嘴替流派</span>
+          <span>选择嘴替人格</span>
         </h2>
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-subtle)' }}>
-          6 种毒舌人格随时切换
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-subtle)' }}>
+          ✦ 6 种毒舌模式随心切
         </span>
       </div>
 
@@ -33,8 +33,13 @@ export function PersonaPicker({ selected, onSelect }: PersonaPickerProps) {
               whileTap={{ scale: 0.96 }}
               className={`persona-card ${isActive ? 'is-active' : ''}`}
               style={{
-                backgroundColor: isActive ? persona.accentBg : '#FFFFFF',
-                boxShadow: isActive ? `5px 5px 0 ${persona.accentColor}` : undefined,
+                background: isActive
+                  ? `linear-gradient(145deg, ${persona.accentBg}, rgba(255, 255, 255, 0.06))`
+                  : undefined,
+                borderColor: isActive ? persona.accentColor : undefined,
+                boxShadow: isActive
+                  ? `inset 0 1px 0 rgba(255,255,255,0.32), 0 0 22px ${persona.shadowColor}`
+                  : undefined,
               }}
               onClick={() => onSelect(persona.id)}
             >
@@ -47,6 +52,10 @@ export function PersonaPicker({ selected, onSelect }: PersonaPickerProps) {
                     initial={{ scale: 0, rotate: -30 }}
                     animate={{ scale: 1, rotate: 0 }}
                     className="persona-check"
+                    style={{
+                      background: persona.accentColor,
+                      boxShadow: `0 0 12px ${persona.accentColor}`,
+                    }}
                   >
                     <Check size={12} strokeWidth={3.5} />
                   </motion.span>

@@ -45,39 +45,39 @@ export function VaultDrawer({
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            aria-label="我的弹药库"
+            aria-label="Ya_yunyun 嘴替弹药库"
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h2 style={{ margin: 0, fontSize: 19, fontWeight: 900 }}>
-                🎒 我的嘴替弹药库
+              <h2 className="idle-title-chrome" style={{ margin: 0, fontSize: 19 }}>
+                ✦ Ya_yunyun 嘴替弹药库
               </h2>
               <button
                 type="button"
-                className="neo-btn neo-btn--icon"
+                className="y2k-btn y2k-btn--icon"
                 onClick={onClose}
                 aria-label="关闭弹药库"
               >
-                <X size={17} strokeWidth={2.8} />
+                <X size={16} strokeWidth={2.5} />
               </button>
             </div>
 
             <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
               <button
                 type="button"
-                className={`neo-btn ${tab === 'favorites' ? 'neo-btn--yellow' : ''}`}
+                className={`y2k-btn ${tab === 'favorites' ? 'y2k-btn--pink' : ''}`}
                 style={{ flex: 1 }}
                 onClick={() => setTab('favorites')}
               >
-                <Bookmark size={15} strokeWidth={2.5} />
+                <Bookmark size={14} strokeWidth={2.4} />
                 <span>高光收藏 ({favorites.length})</span>
               </button>
               <button
                 type="button"
-                className={`neo-btn ${tab === 'history' ? 'neo-btn--yellow' : ''}`}
+                className={`y2k-btn ${tab === 'history' ? 'y2k-btn--pink' : ''}`}
                 style={{ flex: 1 }}
                 onClick={() => setTab('history')}
               >
-                <Clock size={15} strokeWidth={2.5} />
+                <Clock size={14} strokeWidth={2.4} />
                 <span>战绩历史 ({history.length})</span>
               </button>
             </div>
@@ -90,9 +90,9 @@ export function VaultDrawer({
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#E11D48',
+                    color: '#FF8BD2',
                     fontSize: 12.5,
-                    fontWeight: 800,
+                    fontWeight: 700,
                     cursor: 'pointer',
                   }}
                 >
@@ -108,16 +108,16 @@ export function VaultDrawer({
                     textAlign: 'center',
                     padding: '48px 18px',
                     color: 'var(--ink-subtle)',
-                    fontWeight: 700,
-                    fontSize: 14,
+                    fontWeight: 600,
+                    fontSize: 13.5,
                   }}
                 >
-                  <div style={{ fontSize: 38, marginBottom: 10 }}>
-                    {tab === 'favorites' ? '⭐' : '📭'}
+                  <div style={{ fontSize: 36, marginBottom: 10 }}>
+                    {tab === 'favorites' ? '✦' : '🌙'}
                   </div>
                   {tab === 'favorites'
-                    ? '还没收藏任何神回复，遇到解气的文案记得点「收藏」存下来！'
-                    : '暂无发射记录，快去主页开怼第一发吧！'}
+                    ? '还没收藏任何神回复，遇到解气的文案记得点「收藏」存进弹药库！'
+                    : '暂无发射记录，快去主页开怼第一发吧 ✨'}
                 </div>
               ) : (
                 items.map((item) => {
@@ -136,16 +136,24 @@ export function VaultDrawer({
                         <span
                           style={{
                             fontSize: 11.5,
-                            fontWeight: 900,
+                            fontWeight: 800,
                             background: persona.accentBg,
-                            border: '1.5px solid var(--ink)',
-                            padding: '2px 8px',
-                            borderRadius: 8,
+                            color: persona.accentText,
+                            border: `1px solid ${persona.accentColor}88`,
+                            padding: '2px 9px',
+                            borderRadius: 999,
                           }}
                         >
                           {persona.emoji} {persona.name} · {item.tacticLabel}
                         </span>
-                        <span style={{ fontSize: 11, color: 'var(--ink-subtle)', fontWeight: 700 }}>
+                        <span
+                          style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: 11,
+                            color: 'var(--ink-subtle)',
+                            fontWeight: 700,
+                          }}
+                        >
                           Lv.{item.firepower}
                         </span>
                       </div>
@@ -154,10 +162,10 @@ export function VaultDrawer({
                         style={{
                           fontSize: 12,
                           color: 'var(--ink-subtle)',
-                          fontWeight: 600,
-                          marginBottom: 6,
-                          paddingLeft: 8,
-                          borderLeft: '3px solid var(--yellow)',
+                          fontWeight: 500,
+                          marginBottom: 7,
+                          paddingLeft: 9,
+                          borderLeft: '2.5px solid #FF59B4',
                         }}
                       >
                         原话：「{item.targetText}」
@@ -165,11 +173,11 @@ export function VaultDrawer({
 
                       <p
                         style={{
-                          margin: '0 0 10px',
-                          fontSize: 14,
-                          lineHeight: 1.6,
-                          fontWeight: 700,
-                          color: 'var(--ink)',
+                          margin: '0 0 11px',
+                          fontSize: 13.5,
+                          lineHeight: 1.65,
+                          fontWeight: 600,
+                          color: '#FFFFFF',
                         }}
                       >
                         {item.content}
@@ -178,34 +186,34 @@ export function VaultDrawer({
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button
                           type="button"
-                          className="neo-btn neo-btn--yellow"
-                          style={{ padding: '6px 10px', fontSize: 12 }}
+                          className="y2k-btn y2k-btn--pink"
+                          style={{ padding: '6px 11px', fontSize: 12 }}
                           onClick={() => onCopy(item.content)}
                         >
-                          <Copy size={13} strokeWidth={2.5} />
+                          <Copy size={13} strokeWidth={2.4} />
                           <span>复制</span>
                         </button>
                         <button
                           type="button"
-                          className="neo-btn"
-                          style={{ padding: '6px 10px', fontSize: 12 }}
+                          className="y2k-btn"
+                          style={{ padding: '6px 11px', fontSize: 12 }}
                           onClick={() => {
                             onReuseTarget(item.targetText);
                             onClose();
                           }}
                         >
-                          <RotateCcw size={13} strokeWidth={2.5} />
+                          <RotateCcw size={13} strokeWidth={2.4} />
                           <span>再怼一次</span>
                         </button>
                         {tab === 'favorites' && (
                           <button
                             type="button"
-                            className="neo-btn neo-btn--icon"
-                            style={{ marginLeft: 'auto', padding: '6px 8px', color: '#E11D48' }}
+                            className="y2k-btn y2k-btn--icon"
+                            style={{ marginLeft: 'auto', padding: '6px 9px', color: '#FF8BD2' }}
                             onClick={() => onDeleteFavorite(item.id)}
                             aria-label="删除收藏"
                           >
-                            <Trash2 size={14} strokeWidth={2.5} />
+                            <Trash2 size={14} strokeWidth={2.4} />
                           </button>
                         )}
                       </div>

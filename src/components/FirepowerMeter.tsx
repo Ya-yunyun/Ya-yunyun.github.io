@@ -14,23 +14,24 @@ export function FirepowerMeter({ level, onChange }: FirepowerMeterProps) {
   const current = FIREPOWER_META[level];
 
   return (
-    <section className="neo-card section-card">
+    <section className="glass-card section-card">
       <div className="section-head">
         <h2 className="section-title">
           <span className="step-tag">03</span>
-          <span>调节火力档位</span>
+          <span>调节火力能量</span>
         </h2>
         <span
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 4,
+            gap: 5,
             fontSize: 12.5,
-            fontWeight: 900,
+            fontWeight: 800,
             color: current.color,
+            textShadow: `0 0 12px ${current.color}66`,
           }}
         >
-          <Flame size={15} strokeWidth={2.8} />
+          <Flame size={15} strokeWidth={2.5} />
           {current.label}
         </span>
       </div>
@@ -48,21 +49,25 @@ export function FirepowerMeter({ level, onChange }: FirepowerMeterProps) {
               whileTap={{ scale: 0.94 }}
               className={`fp-pill ${active ? 'is-active' : ''}`}
               style={{
-                backgroundColor: active ? meta.color : '#FFFFFF',
-                color: active ? (lv === 2 ? '#141414' : '#FFFFFF') : '#141414',
+                background: active
+                  ? `linear-gradient(145deg, ${meta.color}42, rgba(255, 255, 255, 0.08))`
+                  : undefined,
+                borderColor: active ? meta.color : undefined,
+                boxShadow: active
+                  ? `inset 0 1px 0 rgba(255,255,255,0.35), 0 0 18px ${meta.color}55`
+                  : undefined,
               }}
               onClick={() => onChange(lv)}
             >
               <span className="fp-pill-emoji" aria-hidden="true">
                 {meta.emoji}
               </span>
-              <span
-                className="fp-pill-name"
-                style={{ color: active ? (lv === 2 ? '#141414' : '#FFFFFF') : '#141414' }}
-              >
+              <span className="fp-pill-name" style={{ color: active ? '#FFFFFF' : '#E9D5FF' }}>
                 {meta.shortLabel}
               </span>
-              <span className="fp-pill-sub">Lv.{lv}</span>
+              <span className="fp-pill-sub" style={{ color: active ? meta.color : 'var(--ink-subtle)' }}>
+                Lv.{lv}
+              </span>
             </motion.button>
           );
         })}
@@ -74,15 +79,17 @@ export function FirepowerMeter({ level, onChange }: FirepowerMeterProps) {
             className="fp-bar-fill"
             style={{
               width: `${current.barPct}%`,
-              backgroundColor: current.color,
+              background: `linear-gradient(90deg, #67E8F9 0%, #C084FC 48%, ${current.color} 100%)`,
+              boxShadow: `0 0 14px ${current.color}`,
             }}
           />
         </div>
         <span
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-mono)',
             fontSize: 12,
             fontWeight: 700,
+            color: current.color,
             minWidth: 42,
             textAlign: 'right',
           }}
