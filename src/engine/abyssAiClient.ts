@@ -157,6 +157,32 @@ async function readSseStream(
   return acc;
 }
 
+const WORKER_DOWN_KEY = 'ya_yunyun_worker_down_until';
+
+function workerKnownDown(): boolean {
+  try {
+    return Number(localStorage.getItem(WORKER_DOWN_KEY) || 0) > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function markWorkerDown(): void {
+  try {
+    localStorage.setItem(WORKER_DOWN_KEY, String(Date.now() + 10 * 60 * 1000));
+  } catch {
+    // ignore
+  }
+}
+
+function markWorkerUp(): void {
+  try {
+    localStorage.removeItem(WORKER_DOWN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export async function generateDualAiReply(
   targetText: string,
   theme: PersonaTheme,
@@ -165,7 +191,7 @@ export async function generateDualAiReply(
   signal?: AbortSignal,
   onPartial?: (text: string) => void,
 ): Promise<string> {
-  if (config.mode === 'worker') {
+  if (config.mode === 'worker' && !workerKnownDown()) {
     try {
     const base = config.workerUrl.trim().replace(/\/+$/, '');
     const endpoint = base.endsWith('/api/clapback') ? base : `${base}/api/clapback`;
@@ -198,8 +224,11 @@ export async function generateDualAiReply(
     if (!data.reply) {
       throw new Error(data.error || 'Worker returned empty reply');
     }
+    markWorkerUp();
     return cleanReplyText(data.reply);
     } catch (err) {
+      // 纯网络层失败（DNS 被墙/CORS/超时）→ 10 分钟内直接跳过 Worker，省掉每次的等待
+      if (err instanceof TypeError) markWorkerDown();
       if ((err as Error)?.name === 'AbortError' || signal?.aborted) throw err;
       // Worker 域名在国内常被墙：只要本地存了 Key，就自动降级到浏览器直连。
       if (!config.baseUrl.trim() || !config.apiKey.trim()) throw err;
