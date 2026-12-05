@@ -123,6 +123,45 @@ function cleanReplyText(raw: string): string {
     .trim();
 }
 
+async function readSseStream(
+  body: ReadableStream<Uint8Array>,
+  onPartial: ((text: string) => void) | undefined,
+  signal?: AbortSignal,
+): Promise<string> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let acc = '';
+  for (;;) {
+    if (signal?.aborted) break;
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let idx = buffer.indexOf('\n');
+    while (idx >= 0) {
+      const line = buffer.slice(0, idx).trim();
+      buffer = buffer.slice(idx + 1);
+      idx = buffer.indexOf('\n');
+      if (!line.startsWith('data:')) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      try {
+        const chunk = JSON.parse(payload) as {
+          choices?: Array<{ delta?: { content?: string } }>;
+        };
+        const delta = chunk.choices?.[0]?.delta?.content;
+        if (delta) {
+          acc += delta;
+          onPartial?.(acc);
+        }
+      } catch {
+        // ignore malformed chunk
+      }
+    }
+  }
+  return acc;
+}
+
 export async function generateDualAiReply(
   targetText: string,
   theme: PersonaTheme,
@@ -155,37 +194,7 @@ export async function generateDualAiReply(
 
     const ctype = res.headers.get('content-type') || '';
     if (useStream && res.body && ctype.indexOf('event-stream') !== -1) {
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let acc = '';
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let idx = buffer.indexOf('\n');
-        while (idx >= 0) {
-          const line = buffer.slice(0, idx).trim();
-          buffer = buffer.slice(idx + 1);
-          idx = buffer.indexOf('\n');
-          if (!line.startsWith('data:')) continue;
-          const payload = line.slice(5).trim();
-          if (!payload || payload === '[DONE]') continue;
-          try {
-            const chunk = JSON.parse(payload) as {
-              choices?: Array<{ delta?: { content?: string } }>;
-            };
-            const delta = chunk.choices?.[0]?.delta?.content;
-            if (delta) {
-              acc += delta;
-              onPartial?.(acc);
-            }
-          } catch {
-            // ignore malformed chunk
-          }
-        }
-      }
-      const streamed = cleanReplyText(acc);
+      const streamed = cleanReplyText(await readSseStream(res.body, onPartial, signal));
       if (!streamed) throw new Error('Worker streamed empty reply');
       return streamed;
     }
@@ -217,6 +226,7 @@ export async function generateDualAiReply(
       ? `对方说了这句话，用你冷静高冷的方式替我回怼回去：\n${targetText}${avoidNote}`
       : `对方说了这句话，直接帮我狠狠怼回去：\n${targetText}${avoidNote}`;
 
+  const useStream = typeof onPartial === 'function';
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: {
@@ -226,7 +236,8 @@ export async function generateDualAiReply(
     body: JSON.stringify({
       model: config.model.trim() || 'deepseek-chat',
       temperature: persona.temperature,
-      max_tokens: 240,
+      max_tokens: 200,
+      stream: useStream,
       messages: [
         { role: 'system', content: buildDualSystemPrompt(theme) },
         { role: 'user', content: userInstruction },
@@ -237,6 +248,13 @@ export async function generateDualAiReply(
 
   if (!res.ok) {
     throw new Error(`API HTTP ${res.status}`);
+  }
+
+  const ctype = res.headers.get('content-type') || '';
+  if (useStream && res.body && ctype.indexOf('event-stream') !== -1) {
+    const streamed = await readSseStream(res.body, onPartial, signal);
+    const text = cleanReplyText(streamed);
+    if (text) return text;
   }
 
   const data = (await res.json()) as {
